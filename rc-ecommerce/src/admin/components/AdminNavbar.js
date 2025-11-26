@@ -1,12 +1,15 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAdminAuth } from '../AdminApp';
 import '../admin-navbar.css';
 
 const AdminNavbar = ({ onToggleSidebar }) => {
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = '/admin/login';
+  const navigate = useNavigate();
+  const { logout } = useAdminAuth();
+  
+  const handleLogout = async () => {
+    await logout();
+    navigate('/admin/login', { replace: true });
   };
 
   return (

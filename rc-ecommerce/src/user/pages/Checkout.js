@@ -42,12 +42,13 @@ const Checkout = () => {
     if (!couponCode.trim()) return;
     setApplyingCoupon(true);
     try {
-      const { data } = await api.post('/coupons/validate', { code: couponCode, cartTotal: getCartTotal() });
-      setAppliedCoupon(data.data);
-      setDiscount(data.data.discount);
-      setAlert({ show: true, type: 'success', message: `Coupon applied! You saved ₹${data.data.discount}` });
+      const { couponAPI } = await import('../../utils/api');
+      const response = await couponAPI.validate({ code: couponCode, cartTotal: getCartTotal() });
+      setAppliedCoupon(response.data);
+      setDiscount(response.data.discount);
+      setAlert({ show: true, type: 'success', message: `Coupon applied! You saved ₹${response.data.discount}` });
     } catch (error) {
-      setAlert({ show: true, type: 'error', message: error.response?.data?.error?.message || 'Invalid coupon' });
+      setAlert({ show: true, type: 'error', message: error.message || 'Invalid coupon' });
     } finally {
       setApplyingCoupon(false);
     }

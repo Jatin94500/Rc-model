@@ -18,14 +18,14 @@ const Analytics = () => {
 
   const fetchAnalytics = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
       
       const [dashboardRes, dbRes, storageRes, userRes] = await Promise.all([
-        api.get('/analytics/dashboard').catch(() => null),
-        api.get('/analytics/database').catch(() => null),
-        api.get('/analytics/storage').catch(() => null),
-        api.get('/analytics/users').catch(() => null)
+        api.get('/analytics/dashboard', { headers }).catch(() => null),
+        api.get('/analytics/database', { headers }).catch(() => null),
+        api.get('/analytics/storage', { headers }).catch(() => null),
+        api.get('/analytics/users', { headers }).catch(() => null)
       ]);
 
       if (dashboardRes?.data?.data) {

@@ -55,49 +55,9 @@ import PaymentMethodManagement from './admin/components/PaymentMethodManagement'
 import TodaysDeals from './admin/components/TodaysDeals';
 import TrendingProducts from './admin/components/TrendingProducts';
 import FeaturedProducts from './admin/components/FeaturedProducts';
-import AdminSidebar from './admin/components/Sidebar';
-import AdminNavbar from './admin/components/AdminNavbar';
-import AdminLogin from './admin/components/AdminLogin';
-import AdminProtectedRoute from './admin/components/ProtectedRoute';
+import AdminApp from './admin/AdminApp';
 import ProtectedRoute from './user/components/ProtectedRoute';
 import ErrorBoundary from './ErrorBoundary';
-
-const AdminLayout = () => {
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  return (
-    <div className="d-flex">
-      <AdminSidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
-      <div className="flex-grow-1" style={{ marginLeft: '0' }}>
-        <style>{`
-          @media (min-width: 992px) {
-            .admin-content { margin-left: 250px !important; }
-          }
-        `}</style>
-        <AdminNavbar onToggleSidebar={() => setMobileOpen(true)} />
-        <div className="admin-content p-3 p-md-4" style={{ minHeight: 'calc(100vh - 60px)', background: '#f8f9fa' }}>
-          <Routes>
-            <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="homepage" element={<HomePageDesigner />} />
-            <Route path="products" element={<ProductManagement />} />
-            <Route path="todays-deals" element={<TodaysDeals />} />
-            <Route path="trending" element={<TrendingProducts />} />
-            <Route path="featured" element={<FeaturedProducts />} />
-            <Route path="orders" element={<OrderManagement />} />
-            <Route path="categories" element={<CategoryManagement />} />
-            <Route path="banners" element={<BannerManagement />} />
-            <Route path="coupons" element={<CouponManagement />} />
-            <Route path="payment-methods" element={<PaymentMethodManagement />} />
-            <Route path="reviews" element={<ReviewManagement />} />
-            <Route path="analytics" element={<Analytics />} />
-            <Route path="analytics-dashboard" element={<AnalyticsDashboard />} />
-            <Route path="users" element={<UserManagement />} />
-            <Route path="settings" element={<Settings />} />
-          </Routes>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 function App() {
   return (
@@ -111,8 +71,7 @@ function App() {
                   <CartProvider>
                     <Router>
                       <Routes>
-                        <Route path="/admin/login" element={<AdminLogin />} />
-                        <Route path="/admin/*" element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>} />
+                        <Route path="/admin/*" element={<AdminApp />} />
                         <Route path="*" element={
                           <div className="app d-flex flex-column min-vh-100">
                             <Navbar />

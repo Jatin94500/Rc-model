@@ -5,7 +5,7 @@ import { useCart } from '../context/CartContext';
 const CartPage = () => {
   const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
 
-  if (cartItems.length === 0) {
+  if (!cartItems?.length) {
     return (
       <div className="container py-5 text-center">
         <i className="fas fa-shopping-cart display-1 text-warning mb-4"></i>
@@ -45,69 +45,64 @@ const CartPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {cartItems.map((item) => (
-                        <tr key={item._id || item.id || item.productId}>
-                          <td className="py-3">
-                            <div className="d-flex align-items-center">
-                              <img 
-                                src={item.image} 
-                                alt={item.name}
-                                className="rounded me-3"
-                                style={{width: '80px', height: '80px', objectFit: 'cover'}}
-                              />
-                              <div>
-                                <h6 className="mb-1 fw-bold">{item.name}</h6>
-                                <small className="text-muted">Model #{item._id || item.id || item.productId}</small>
+                      {cartItems.map((item) => {
+                        const price = Number(item.price) || 0;
+                        const quantity = Number(item.quantity) || 1;
+                        return (
+                          <tr key={item._id || item.id || item.productId}>
+                            <td className="py-3">
+                              <div className="d-flex align-items-center">
+                                <img 
+                                  src={item.image} 
+                                  alt={item.name}
+                                  className="rounded me-3"
+                                  style={{width: '80px', height: '80px', objectFit: 'cover'}}
+                                />
+                                <div>
+                                  <h6 className="mb-1 fw-bold">{item.name}</h6>
+                                  <small className="text-muted">Model #{item._id || item.id || item.productId}</small>
+                                </div>
                               </div>
-                            </div>
-                          </td>
-                          <td className="py-3 align-middle">
-                            <span className="fw-bold text-warning">₹{item.price.toLocaleString()}</span>
-                          </td>
-                          <td className="py-3 align-middle">
-                            <div className="input-group" style={{width: '130px'}}>
+                            </td>
+                            <td className="py-3 align-middle">
+                              <span className="fw-bold text-warning">₹{price.toLocaleString()}</span>
+                            </td>
+                            <td className="py-3 align-middle">
+                              <div className="input-group" style={{width: '130px'}}>
+                                <button 
+                                  className="btn btn-outline-dark btn-sm"
+                                  onClick={() => updateQuantity(item.productId, quantity - 1)}
+                                >
+                                  <i className="fas fa-minus"></i>
+                                </button>
+                                <input 
+                                  type="text" 
+                                  className="form-control form-control-sm text-center fw-bold"
+                                  value={quantity}
+                                  readOnly
+                                />
+                                <button 
+                                  className="btn btn-outline-dark btn-sm"
+                                  onClick={() => updateQuantity(item.productId, quantity + 1)}
+                                >
+                                  <i className="fas fa-plus"></i>
+                                </button>
+                              </div>
+                            </td>
+                            <td className="py-3 align-middle">
+                              <span className="fw-bold">₹{(price * quantity).toLocaleString()}</span>
+                            </td>
+                            <td className="py-3 align-middle">
                               <button 
-                                className="btn btn-outline-dark btn-sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  updateQuantity(item.productId, item.quantity - 1);
-                                }}
+                                className="btn btn-outline-danger btn-sm"
+                                onClick={() => removeFromCart(item.productId)}
                               >
-                                <i className="fas fa-minus"></i>
+                                <i className="fas fa-trash"></i>
                               </button>
-                              <input 
-                                type="text" 
-                                className="form-control form-control-sm text-center fw-bold"
-                                value={item.quantity}
-                                readOnly
-                              />
-                              <button 
-                                className="btn btn-outline-dark btn-sm"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  updateQuantity(item.productId, item.quantity + 1);
-                                }}
-                              >
-                                <i className="fas fa-plus"></i>
-                              </button>
-                            </div>
-                          </td>
-                          <td className="py-3 align-middle">
-                            <span className="fw-bold">₹{(item.price * item.quantity).toLocaleString()}</span>
-                          </td>
-                          <td className="py-3 align-middle">
-                            <button 
-                              className="btn btn-outline-danger btn-sm"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                removeFromCart(item.productId);
-                              }}
-                            >
-                              <i className="fas fa-trash"></i>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

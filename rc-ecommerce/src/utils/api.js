@@ -120,10 +120,11 @@ export const realtimeAPI = {
 };
 
 export const couponAPI = {
-  getAllAdmin: () => api.get('/coupons'),
-  create: (data) => api.post('/coupons', data),
-  update: (id, data) => api.put(`/coupons/${id}`, data),
-  delete: (id) => api.delete(`/coupons/${id}`)
+  getAllAdmin: (token) => api.get('/coupons', { headers: { Authorization: `Bearer ${token}` } }),
+  validate: (data) => api.post('/coupons/validate', data),
+  create: (data, token) => api.post('/coupons', data, { headers: { Authorization: `Bearer ${token}` } }),
+  update: (id, data, token) => api.put(`/coupons/${id}`, data, { headers: { Authorization: `Bearer ${token}` } }),
+  delete: (id, token) => api.delete(`/coupons/${id}`, { headers: { Authorization: `Bearer ${token}` } })
 };
 
 export const analyticsAPI = {

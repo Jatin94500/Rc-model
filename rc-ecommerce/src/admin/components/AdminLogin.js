@@ -21,21 +21,16 @@ const AdminLogin = () => {
       const userRef = ref(db, `users/${result.user.uid}`);
       const snapshot = await get(userRef);
       
-      if (!snapshot.exists()) {
-        await set(userRef, { email: result.user.email, role: 'user', createdAt: Date.now() });
-      }
-      
-      const userData = snapshot.val();
-      if (userData?.role !== 'admin') {
+      if (!snapshot.exists() || snapshot.val()?.role !== 'admin') {
         setError('Access denied. Admin privileges required.');
         await auth.signOut();
+        setLoading(false);
         return;
       }
 
       navigate('/admin/dashboard', { replace: true });
     } catch (err) {
       setError(err.code === 'auth/invalid-credential' ? 'Invalid email or password' : err.message);
-    } finally {
       setLoading(false);
     }
   };

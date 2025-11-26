@@ -1,13 +1,25 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import api from '../../utils/api';
+import React, { useState, useEffect } from 'react';
+import { orderAPI } from '../../utils/api';
 import AlertModal from '../components/AlertModal';
+import { getDatabase, ref, onValue } from 'firebase/database';
 
 const OrderTracking = () => {
   const [orderId, setOrderId] = useState('');
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState({ show: false, type: 'success', message: '' });
+
+  useEffect(() => {
+    if (!order) return;
+    const db = getDatabase();
+    const orderRef = ref(db, `orders/${order.id}`);
+    const unsubscribe = onValue(orderRef, (snapshot) => {
+      if (snapshot.exists()) {
+        setOrder({ id: order.id, ...snapshot.val() });
+      }
+    });
+    return () => unsubscribe();
+  }, [order?.id]);
 
   const trackOrder = async (e) => {
     e.preventDefault();
@@ -28,7 +40,7 @@ const OrderTracking = () => {
     }
   };
 
-  const statusSteps = ['confirmed', 'processing', 'shipped', 'delivered'];
+  const statusSteps = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered'];
   const currentStep = order ? statusSteps.indexOf(order.status) : -1;
 
   return (
@@ -80,24 +92,23 @@ const OrderTracking = () => {
                 )}
                 
                 <div className="mb-4">
-                  {order.timeline && order.timeline.length > 0 ? (
-                    order.timeline.map((event, index) => (
+                  {order.statusHistory && order.statusHistory.length > 0 ? (
+                    order.statusHistory.map((event, index) => (
                       <div key={index} className="d-flex align-items-center mb-3">
                         <div className={`rounded-circle bg-${
-                          event.status === 'confirmed' ? 'success' :
-                          event.status === 'processing' ? 'info' :
-                          event.status === 'shipped' ? 'primary' :
                           event.status === 'delivered' ? 'success' :
-                          event.status === 'cancelled' ? 'danger' : 'secondary'
+                          event.status === 'shipped' || event.status === 'out_for_delivery' ? 'primary' :
+                          event.status === 'processing' ? 'info' :
+                          event.status === 'confirmed' ? 'success' :
+                          event.status === 'cancelled' ? 'danger' : 'warning'
                         }`} style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <i className="fas fa-check text-white"></i>
                         </div>
                         <div className="ms-3 flex-grow-1">
-                          <h6 className="mb-0 text-capitalize">{event.status}</h6>
-                          <p className="mb-1 small">{event.message}</p>
+                          <h6 className="mb-0 text-capitalize">{event.status.replace('_', ' ')}</h6>
+                          <p className="mb-1 small">{event.note}</p>
                           <small className="text-muted">
-                            {new Date(event.timestamp?.toDate ? event.timestamp.toDate() : event.timestamp).toLocaleString()}
-                            {event.automated && <span className="badge bg-secondary ms-2">Auto</span>}
+                            {new Date(event.timestamp).toLocaleString()}
                           </small>
                         </div>
                       </div>
@@ -109,7 +120,7 @@ const OrderTracking = () => {
                           <i className={`fas ${index <= currentStep ? 'fa-check' : 'fa-circle'} ${index <= currentStep ? 'text-dark' : 'text-white'}`}></i>
                         </div>
                         <div className="ms-3 flex-grow-1">
-                          <h6 className="mb-0 text-capitalize">{status}</h6>
+                          <h6 className="mb-0 text-capitalize">{status.replace('_', ' ')}</h6>
                         </div>
                       </div>
                     ))
@@ -127,8 +138,11 @@ const OrderTracking = () => {
                       <p><strong>Order Summary:</strong></p>
                       <p className="text-muted">Items: {order.items?.length || 0}</p>
                       <p><strong>Total: ₹{order.summary?.total?.toLocaleString()}</strong></p>
-                      {order.shipping?.estimatedDelivery && (
-                        <p className="text-success"><strong>Expected: {new Date(order.shipping.estimatedDelivery).toLocaleDateString()}</strong></p>
+                      {order.estimatedDelivery && (
+                        <p className="text-success"><strong>Expected: {new Date(order.estimatedDelivery).toLocaleDateString()}</strong></p>
+                      )}
+                      {order.trackingNumber && (
+                        <p className="text-muted"><strong>Tracking: {order.trackingNumber}</strong></p>
                       )}
                     </div>
                   </div>

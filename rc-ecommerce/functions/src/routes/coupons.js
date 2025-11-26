@@ -41,4 +41,50 @@ router.delete('/:id', requireAdmin, async (req, res) => {
   }
 });
 
+router.post('/validate', async (req, res) => {
+  try {
+    const { code, cartTotal } = req.body;
+    if (!code) return res.status(400).json({ success: false, message: 'Coupon code required' });
+    
+    const snapshot = await db.ref('coupons').orderByChild('code').equalTo(code.toUpperCase()).once('value');
+    if (!snapshot.exists()) {
+      return res.status(404).json({ success: false, message: 'Invalid coupon code' });
+    }
+    
+    const coupons = snapshot.val();
+    const couponId = Object.keys(coupons)[0];
+    const coupon = coupons[couponId];
+    
+    if (!coupon.active) {
+      return res.status(400).json({ success: false, message: 'Coupon is inactive' });
+    }
+    
+    if (coupon.expiryDate && Date.now() > coupon.expiryDate) {
+      return res.status(400).json({ success: false, message: 'Coupon has expired' });
+    }
+    
+    if (coupon.minPurchase && cartTotal < coupon.minPurchase) {
+      return res.status(400).json({ success: false, message: `Minimum purchase of ₹${coupon.minPurchase} required` });
+    }
+    
+    if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
+      return res.status(400).json({ success: false, message: 'Coupon usage limit reached' });
+    }
+    
+    let discount = 0;
+    if (coupon.discountType === 'percentage') {
+      discount = (cartTotal * coupon.discountValue) / 100;
+      if (coupon.maxDiscount) discount = Math.min(discount, coupon.maxDiscount);
+    } else {
+      discount = coupon.discountValue;
+    }
+    
+    await db.ref(`coupons/${couponId}/usedCount`).transaction(count => (count || 0) + 1);
+    
+    res.json({ success: true, data: { ...coupon, id: couponId, discount } });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { auth } from '../utils/firebase';
 import { getDatabase, ref, get } from 'firebase/database';
 import AdminLogin from './components/AdminLogin';
@@ -60,8 +60,10 @@ const AdminAuthProvider = ({ children }) => {
           await auth.signOut();
         }
       } catch (err) {
+        console.error('Admin auth error:', err);
         setAdmin(null);
         localStorage.removeItem('adminToken');
+        setToken(null);
       }
       setLoading(false);
     });
@@ -69,10 +71,14 @@ const AdminAuthProvider = ({ children }) => {
   }, []);
 
   const logout = async () => {
-    localStorage.removeItem('adminToken');
-    setToken(null);
-    setAdmin(null);
-    await auth.signOut();
+    try {
+      localStorage.removeItem('adminToken');
+      setToken(null);
+      setAdmin(null);
+      await auth.signOut();
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
   };
 
   return (
@@ -105,24 +111,24 @@ const AdminLayout = () => {
         <AdminNavbar onToggleSidebar={() => setMobileOpen(true)} />
         <div className="admin-content p-3 p-md-4" style={{ minHeight: 'calc(100vh - 60px)', background: '#f8f9fa' }}>
           <Routes>
-            <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/homepage" element={<HomePageDesigner />} />
-            <Route path="/products" element={<ProductManagement />} />
-            <Route path="/todays-deals" element={<TodaysDeals />} />
-            <Route path="/featured" element={<FeaturedProducts />} />
-            <Route path="/orders" element={<OrderManagement />} />
-            <Route path="/categories" element={<CategoryManagement />} />
-            <Route path="/banners" element={<BannerManagement />} />
-            <Route path="/coupons" element={<CouponManagement />} />
-            <Route path="/payment-methods" element={<PaymentMethodManagement />} />
-            <Route path="/reviews" element={<ReviewManagement />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/inventory" element={<InventoryManagement />} />
-            <Route path="/users" element={<UserManagement />} />
-            <Route path="/notifications" element={<NotificationManager />} />
-            <Route path="/export" element={<ExportData />} />
-            <Route path="/settings" element={<Settings />} />
+            <Route path="/" element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="homepage" element={<HomePageDesigner />} />
+            <Route path="products" element={<ProductManagement />} />
+            <Route path="todays-deals" element={<TodaysDeals />} />
+            <Route path="featured" element={<FeaturedProducts />} />
+            <Route path="orders" element={<OrderManagement />} />
+            <Route path="categories" element={<CategoryManagement />} />
+            <Route path="banners" element={<BannerManagement />} />
+            <Route path="coupons" element={<CouponManagement />} />
+            <Route path="payment-methods" element={<PaymentMethodManagement />} />
+            <Route path="reviews" element={<ReviewManagement />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="inventory" element={<InventoryManagement />} />
+            <Route path="users" element={<UserManagement />} />
+            <Route path="notifications" element={<NotificationManager />} />
+            <Route path="export" element={<ExportData />} />
+            <Route path="settings" element={<Settings />} />
           </Routes>
         </div>
       </div>
@@ -132,18 +138,16 @@ const AdminLayout = () => {
 
 const AdminApp = () => {
   return (
-    <Router>
-      <AdminAuthProvider>
-        <Routes>
-          <Route path="/login" element={<AdminLogin />} />
-          <Route path="/*" element={
-            <AdminProtectedRoute>
-              <AdminLayout />
-            </AdminProtectedRoute>
-          } />
-        </Routes>
-      </AdminAuthProvider>
-    </Router>
+    <AdminAuthProvider>
+      <Routes>
+        <Route path="login" element={<AdminLogin />} />
+        <Route path="*" element={
+          <AdminProtectedRoute>
+            <AdminLayout />
+          </AdminProtectedRoute>
+        } />
+      </Routes>
+    </AdminAuthProvider>
   );
 };
 

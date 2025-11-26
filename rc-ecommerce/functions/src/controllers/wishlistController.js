@@ -48,4 +48,18 @@ async function clearWishlist(req, res) {
   }
 }
 
-module.exports = { getWishlist, addToWishlist, removeFromWishlist, clearWishlist };
+async function checkWishlistStatus(req, res) {
+  try {
+    if (!req.user) {
+      return res.json({ success: true, inWishlist: false });
+    }
+    const snapshot = await db.ref(`wishlists/${req.user.uid}`).once('value');
+    const wishlist = snapshot.val() || { items: [] };
+    const inWishlist = wishlist.items.some(item => item.productId === req.params.productId);
+    res.json({ success: true, inWishlist });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+module.exports = { getWishlist, addToWishlist, removeFromWishlist, clearWishlist, checkWishlistStatus };

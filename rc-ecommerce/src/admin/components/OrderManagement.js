@@ -35,7 +35,8 @@ const OrderManagement = () => {
   const handleStatusUpdate = async (order, newStatus) => {
     try {
       const orderId = order.id || order._id;
-      await orderAPI.updateStatus(orderId, newStatus);
+      const note = `Status updated to ${newStatus.replace('_', ' ')}`;
+      await orderAPI.updateStatus(orderId, { status: newStatus, note }, token);
       setAlert({ show: true, type: 'success', message: 'Order status updated!' });
       fetchOrders();
     } catch (error) {
@@ -44,7 +45,15 @@ const OrderManagement = () => {
   };
 
   const getStatusBadge = (status) => {
-    const colors = { 'pending': 'warning', 'processing': 'info', 'shipped': 'primary', 'delivered': 'success', 'cancelled': 'danger' };
+    const colors = { 
+      'pending': 'warning', 
+      'confirmed': 'success',
+      'processing': 'info', 
+      'shipped': 'primary', 
+      'out_for_delivery': 'primary',
+      'delivered': 'success', 
+      'cancelled': 'danger' 
+    };
     return colors[status] || 'secondary';
   };
 
@@ -79,8 +88,10 @@ const OrderManagement = () => {
               <select className="form-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
                 <option value="processing">Processing</option>
                 <option value="shipped">Shipped</option>
+                <option value="out_for_delivery">Out for Delivery</option>
                 <option value="delivered">Delivered</option>
                 <option value="cancelled">Cancelled</option>
               </select>
@@ -125,8 +136,10 @@ const OrderManagement = () => {
                           style={{ width: 'auto', border: 'none' }}
                         >
                           <option value="pending">Pending</option>
+                          <option value="confirmed">Confirmed</option>
                           <option value="processing">Processing</option>
                           <option value="shipped">Shipped</option>
+                          <option value="out_for_delivery">Out for Delivery</option>
                           <option value="delivered">Delivered</option>
                           <option value="cancelled">Cancelled</option>
                         </select>

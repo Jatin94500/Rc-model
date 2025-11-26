@@ -96,7 +96,7 @@ const HomePageDesigner = () => {
   };
 
   const toggleProductSelection = (productId) => {
-    const selected = config.featuredProducts.selectedProducts;
+    const selected = config.featuredProducts?.selectedProducts || [];
     const newSelected = selected.includes(productId)
       ? selected.filter(id => id !== productId)
       : [...selected, productId];
@@ -245,7 +245,7 @@ const HomePageDesigner = () => {
                       {products.slice(0, 12).map(product => (
                         <div key={product._id} className="col-md-4">
                           <div
-                            className={`card ${config.featuredProducts.selectedProducts.includes(product._id) ? 'border-success' : ''}`}
+                            className={`card ${(config.featuredProducts?.selectedProducts || []).includes(product._id) ? 'border-success' : ''}`}
                             style={{ cursor: 'pointer' }}
                             onClick={() => toggleProductSelection(product._id)}
                           >
@@ -253,7 +253,7 @@ const HomePageDesigner = () => {
                             <div className="card-body p-2">
                               <small className="text-truncate d-block">{product.name}</small>
                               <small className="text-warning">₹{product.price}</small>
-                              {config.featuredProducts.selectedProducts.includes(product._id) && (
+                              {(config.featuredProducts?.selectedProducts || []).includes(product._id) && (
                                 <i className="fas fa-check-circle text-success float-end"></i>
                               )}
                             </div>
