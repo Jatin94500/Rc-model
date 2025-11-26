@@ -5,8 +5,9 @@ const router = express.Router();
 
 router.get('/', requireAdmin, async (req, res) => {
   try {
-    const snapshot = await db.collection('products').get();
-    const inventory = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const snapshot = await db.ref('products').once('value');
+    const data = snapshot.val() || {};
+    const inventory = Object.keys(data).map(id => ({ id, ...data[id] }));
     res.json({ success: true, data: inventory });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching inventory' });
@@ -16,13 +17,14 @@ router.get('/', requireAdmin, async (req, res) => {
 router.put('/:productId', requireAdmin, async (req, res) => {
   try {
     const { quantity, reason } = req.body;
-    await db.collection('products').doc(req.params.productId).update({ stock: quantity });
+    await db.ref(`products/${req.params.productId}`).update({ stock: quantity });
     
-    await db.collection('inventoryMovements').add({
+    const ref = db.ref('inventoryMovements').push();
+    await ref.set({
       productId: req.params.productId,
       quantity,
       reason,
-      timestamp: new Date()
+      timestamp: Date.now()
     });
     
     res.json({ success: true, data: { quantity } });
@@ -33,12 +35,11 @@ router.put('/:productId', requireAdmin, async (req, res) => {
 
 router.post('/bulk-update', requireAdmin, async (req, res) => {
   try {
-    const batch = db.batch();
+    const updates = {};
     req.body.forEach(update => {
-      const ref = db.collection('products').doc(update.productId);
-      batch.update(ref, { stock: update.quantity });
+      updates[`products/${update.productId}/stock`] = update.quantity;
     });
-    await batch.commit();
+    await db.ref().update(updates);
     res.json({ success: true, data: {} });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error bulk updating inventory' });
@@ -47,8 +48,9 @@ router.post('/bulk-update', requireAdmin, async (req, res) => {
 
 router.get('/:productId/movements', requireAdmin, async (req, res) => {
   try {
-    const snapshot = await db.collection('inventoryMovements').where('productId', '==', req.params.productId).get();
-    const movements = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const snapshot = await db.ref('inventoryMovements').orderByChild('productId').equalTo(req.params.productId).once('value');
+    const data = snapshot.val() || {};
+    const movements = Object.keys(data).map(id => ({ id, ...data[id] }));
     res.json({ success: true, data: movements });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching movements' });

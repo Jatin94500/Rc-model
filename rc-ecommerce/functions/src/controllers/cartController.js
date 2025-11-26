@@ -2,21 +2,23 @@ const { db } = require('../config/firebase');
 
 async function getCart(req, res) {
   try {
+    if (!req.user) return res.json({ success: true, data: { items: [] } });
     const snapshot = await db.ref(`carts/${req.user.uid}`).once('value');
     res.json({ success: true, data: snapshot.val() || { items: [] } });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Error fetching cart' });
   }
 }
 
 async function getCartSummary(req, res) {
   try {
+    if (!req.user) return res.json({ success: true, data: { count: 0, total: 0 } });
     const snapshot = await db.ref(`carts/${req.user.uid}`).once('value');
     const cart = snapshot.val() || { items: [] };
     const total = cart.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     res.json({ success: true, data: { count: cart.items.length, total } });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Error fetching cart summary' });
   }
 }
 

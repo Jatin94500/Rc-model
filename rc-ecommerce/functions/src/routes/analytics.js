@@ -5,22 +5,26 @@ const router = express.Router();
 
 router.get('/dashboard', requireAdmin, async (req, res) => {
   try {
-    const ordersSnapshot = await db.collection('orders').get();
-    const usersSnapshot = await db.collection('users').get();
-    const productsSnapshot = await db.collection('products').get();
+    const ordersSnapshot = await db.ref('orders').once('value');
+    const usersSnapshot = await db.ref('users').once('value');
+    const productsSnapshot = await db.ref('products').once('value');
+    
+    const orders = ordersSnapshot.val() || {};
+    const users = usersSnapshot.val() || {};
+    const products = productsSnapshot.val() || {};
     
     let revenue = 0;
-    ordersSnapshot.docs.forEach(doc => {
-      revenue += doc.data().total || 0;
+    Object.values(orders).forEach(order => {
+      revenue += order.summary?.total || 0;
     });
 
     res.json({
       success: true,
       data: {
         revenue,
-        orders: ordersSnapshot.size,
-        users: usersSnapshot.size,
-        products: productsSnapshot.size
+        orders: Object.keys(orders).length,
+        users: Object.keys(users).length,
+        products: Object.keys(products).length
       }
     });
   } catch (err) {

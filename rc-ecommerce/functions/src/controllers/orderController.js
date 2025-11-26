@@ -32,9 +32,18 @@ const getOrder = async (req, res) => {
 
 const createOrder = async (req, res) => {
   try {
+    if (!req.user) return res.status(401).json({ success: false, message: 'Authentication required' });
     const ref = db.ref('orders').push();
-    await ref.set({ ...req.body, userId: req.user.uid, status: 'pending', createdAt: Date.now() });
-    res.json({ success: true, data: { id: ref.key, ...req.body } });
+    const orderId = `WH${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const orderData = {
+      ...req.body,
+      orderId,
+      userId: req.user.uid,
+      status: 'pending',
+      createdAt: Date.now()
+    };
+    await ref.set(orderData);
+    res.json({ success: true, data: { id: ref.key, ...orderData } });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

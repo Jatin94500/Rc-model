@@ -25,7 +25,7 @@ import AdminNavbar from './components/AdminNavbar';
 import './admin-navbar.css';
 
 // Admin Auth Context
-const AdminAuthContext = createContext();
+const AdminAuthContext = createContext({ admin: null, loading: true, token: null, logout: () => {} });
 const useAdminAuth = () => useContext(AdminAuthContext);
 
 const AdminAuthProvider = ({ children }) => {

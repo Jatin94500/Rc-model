@@ -5,8 +5,9 @@ const router = express.Router();
 
 router.get('/', requireAdmin, async (req, res) => {
   try {
-    const snapshot = await db.collection('users').get();
-    const users = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const snapshot = await db.ref('users').once('value');
+    const data = snapshot.val() || {};
+    const users = Object.keys(data).map(id => ({ id, ...data[id] }));
     res.json({ success: true, data: users });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching users' });
@@ -15,8 +16,8 @@ router.get('/', requireAdmin, async (req, res) => {
 
 router.get('/dashboard', requireAuth, async (req, res) => {
   try {
-    const userDoc = await db.collection('users').doc(req.user.uid).get();
-    res.json({ success: true, data: userDoc.data() || {} });
+    const snapshot = await db.ref(`users/${req.user.uid}`).once('value');
+    res.json({ success: true, data: snapshot.val() || {} });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching dashboard' });
   }
@@ -24,8 +25,9 @@ router.get('/dashboard', requireAuth, async (req, res) => {
 
 router.get('/stats', requireAuth, async (req, res) => {
   try {
-    const ordersSnapshot = await db.collection('orders').where('userId', '==', req.user.uid).get();
-    res.json({ success: true, data: { orders: ordersSnapshot.size } });
+    const snapshot = await db.ref('orders').orderByChild('userId').equalTo(req.user.uid).once('value');
+    const data = snapshot.val() || {};
+    res.json({ success: true, data: { orders: Object.keys(data).length } });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching stats' });
   }
@@ -33,7 +35,7 @@ router.get('/stats', requireAuth, async (req, res) => {
 
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
-    await db.collection('users').doc(req.params.id).update(req.body);
+    await db.ref(`users/${req.params.id}`).update(req.body);
     res.json({ success: true, data: { id: req.params.id, ...req.body } });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error updating user' });
@@ -42,7 +44,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
 
 router.put('/:id/status', requireAdmin, async (req, res) => {
   try {
-    await db.collection('users').doc(req.params.id).update({ status: req.body.status });
+    await db.ref(`users/${req.params.id}`).update({ status: req.body.status });
     res.json({ success: true, data: { status: req.body.status } });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error updating user status' });
@@ -51,7 +53,7 @@ router.put('/:id/status', requireAdmin, async (req, res) => {
 
 router.put('/:id/role', requireAdmin, async (req, res) => {
   try {
-    await db.collection('users').doc(req.params.id).update({ role: req.body.role });
+    await db.ref(`users/${req.params.id}`).update({ role: req.body.role });
     res.json({ success: true, data: { role: req.body.role } });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error updating user role' });
@@ -60,12 +62,9 @@ router.put('/:id/role', requireAdmin, async (req, res) => {
 
 router.post('/addresses', requireAuth, async (req, res) => {
   try {
-    const userRef = db.collection('users').doc(req.user.uid);
-    const doc = await userRef.get();
-    const addresses = doc.data()?.addresses || [];
-    addresses.push(req.body);
-    await userRef.update({ addresses });
-    res.json({ success: true, data: { addresses } });
+    const ref = db.ref(`users/${req.user.uid}/addresses`).push();
+    await ref.set(req.body);
+    res.json({ success: true, data: { id: ref.key, ...req.body } });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error adding address' });
   }
@@ -73,11 +72,7 @@ router.post('/addresses', requireAuth, async (req, res) => {
 
 router.delete('/addresses/:addressId', requireAuth, async (req, res) => {
   try {
-    const userRef = db.collection('users').doc(req.user.uid);
-    const doc = await userRef.get();
-    const addresses = doc.data()?.addresses || [];
-    const filtered = addresses.filter((_, i) => i !== parseInt(req.params.addressId));
-    await userRef.update({ addresses: filtered });
+    await db.ref(`users/${req.user.uid}/addresses/${req.params.addressId}`).remove();
     res.json({ success: true, data: {} });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error deleting address' });
