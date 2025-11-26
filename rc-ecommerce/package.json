@@ -1,0 +1,45 @@
+{
+  "name": "winghobbies-ecommerce",
+  "version": "1.0.0",
+  "description": "Wing Hobbies RC E-commerce Platform",
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject",
+    "emulator": "firebase emulators:start",
+    "emulator:test": "node emulator-test.js",
+    "emulator:export": "firebase emulators:export ./emulator-data",
+    "emulator:import": "firebase emulators:start --import=./emulator-data",
+    "functions:install": "cd functions && npm install",
+    "functions:deploy": "firebase deploy --only functions",
+    "deploy": "npm run build && firebase deploy"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "firebase": "^9.22.0",
+    "i18next": "^23.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-helmet-async": "^1.3.0",
+    "react-i18next": "^13.0.0",
+    "react-router-dom": "^6.20.0",
+    "react-scripts": "5.0.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.0.0"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

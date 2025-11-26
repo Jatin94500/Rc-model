@@ -1,0 +1,203 @@
+/* Icon fixes for Font Awesome display issues */
+
+/* Ensure Font Awesome icons load properly */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css');
+
+/* Fix for missing icons - force font family */
+.fas, .far, .fab, .fal, .fad, .fa {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  text-rendering: auto !important;
+  line-height: 1 !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  display: inline-block !important;
+}
+
+.far {
+  font-weight: 400 !important;
+}
+
+/* Specific icon fixes with Unicode fallbacks */
+.fa-shopping-cart:before {
+  content: "\f07a" !important;
+}
+
+.fa-user:before {
+  content: "\f007" !important;
+}
+
+.fa-heart:before {
+  content: "\f004" !important;
+}
+
+.fa-shopping-bag:before {
+  content: "\f290" !important;
+}
+
+.fa-sign-out-alt:before {
+  content: "\f2f5" !important;
+}
+
+.fa-search:before {
+  content: "\f002" !important;
+}
+
+.fa-bars:before {
+  content: "\f0c9" !important;
+}
+
+.fa-times:before {
+  content: "\f00d" !important;
+}
+
+.fa-facebook:before {
+  content: "\f09a" !important;
+}
+
+.fa-twitter:before {
+  content: "\f099" !important;
+}
+
+.fa-whatsapp:before {
+  content: "\f232" !important;
+}
+
+.fa-instagram:before {
+  content: "\f16d" !important;
+}
+
+.fa-linkedin:before {
+  content: "\f08c" !important;
+}
+
+.fa-youtube:before {
+  content: "\f167" !important;
+}
+
+.fa-play-circle:before {
+  content: "\f144" !important;
+}
+
+.fa-certificate:before {
+  content: "\f0a3" !important;
+}
+
+.fa-star:before {
+  content: "\f005" !important;
+}
+
+.fa-tags:before {
+  content: "\f02c" !important;
+}
+
+.fa-percent:before {
+  content: "\f295" !important;
+}
+
+.fa-gift:before {
+  content: "\f06b" !important;
+}
+
+.fa-exchange-alt:before {
+  content: "\f362" !important;
+}
+
+.fa-credit-card:before {
+  content: "\f09d" !important;
+}
+
+.fa-map-marker-alt:before {
+  content: "\f3c5" !important;
+}
+
+.fa-check-circle:before {
+  content: "\f058" !important;
+}
+
+.fa-check:before {
+  content: "\f00c" !important;
+}
+
+.fa-minus:before {
+  content: "\f068" !important;
+}
+
+.fa-plus:before {
+  content: "\f067" !important;
+}
+
+.fa-bolt:before {
+  content: "\f0e7" !important;
+}
+
+.fa-thumbs-up:before {
+  content: "\f164" !important;
+}
+
+/* Fallback for when Font Awesome fails to load */
+.fa-shopping-cart {
+  font-family: "Font Awesome 6 Free", Arial, sans-serif !important;
+}
+
+/* Emoji fallbacks */
+.fa-shopping-cart:after {
+  content: "🛒";
+  font-family: Arial, sans-serif;
+  display: none;
+}
+
+.fa-user:after {
+  content: "👤";
+  font-family: Arial, sans-serif;
+  display: none;
+}
+
+.fa-heart:after {
+  content: "❤️";
+  font-family: Arial, sans-serif;
+  display: none;
+}
+
+.fa-facebook:after {
+  content: "📘";
+  font-family: Arial, sans-serif;
+  display: none;
+}
+
+.fa-twitter:after {
+  content: "🐦";
+  font-family: Arial, sans-serif;
+  display: none;
+}
+
+.fa-whatsapp:after {
+  content: "💬";
+  font-family: Arial, sans-serif;
+  display: none;
+}
+
+/* Show emoji fallback if Font Awesome fails */
+@supports not (font-family: "Font Awesome 6 Free") {
+  .fas:before, .far:before, .fab:before {
+    display: none !important;
+  }
+  .fas:after, .far:after, .fab:after {
+    display: inline-block !important;
+  }
+}
+
+/* Ensure icons are visible */
+i[class*="fa-"] {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: inline-block !important;
+}
+
+/* Fix for box/cross display issue */
+.fas:before, .far:before, .fab:before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: inherit !important;
+}

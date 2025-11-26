@@ -1,0 +1,43 @@
+/* Admin Navbar Styling */
+.admin-navbar {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-bottom: 2px solid #ffc107;
+}
+
+.admin-brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.5px;
+}
+
+.admin-brand .wing-text {
+  color: #ffc107;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.admin-brand .admin-text {
+  color: #212529;
+  font-weight: 600;
+}
+
+.admin-navbar .btn-outline-primary {
+  border-color: #ffc107;
+  color: #ffc107;
+}
+
+.admin-navbar .btn-outline-primary:hover {
+  background-color: #ffc107;
+  border-color: #ffc107;
+  color: #212529;
+}
+
+.admin-navbar .btn-outline-secondary {
+  border-color: #6c757d;
+  color: #6c757d;
+}
+
+.admin-navbar .btn-outline-secondary:hover {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: #ffffff;
+}

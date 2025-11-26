@@ -1,0 +1,24 @@
+/* Layout fixes */
+.navbar {
+  z-index: 1030 !important;
+}
+
+.sticky-top {
+  z-index: 1020 !important;
+}
+
+/* Mobile responsive fixes */
+@media (max-width: 991.98px) {
+  .sticky-top {
+    position: relative !important;
+    top: auto !important;
+  }
+}
+
+.dropdown-menu {
+  z-index: 1040 !important;
+}
+
+.modal {
+  z-index: 1050 !important;
+}

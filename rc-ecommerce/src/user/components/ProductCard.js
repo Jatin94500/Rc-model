@@ -1,0 +1,191 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { wishlistAPI } from '../../utils/api';
+import { toast } from '../../utils/toast';
+
+const ProductCard = ({ product, onQuickView }) => {
+  const [error, setError] = useState('');
+  const [isInWishlist, setIsInWishlist] = useState(false);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  const { user, token } = useAuth();
+  const { addToCart, loading } = useCart();
+  const navigate = useNavigate();
+
+  const handleAddToCart = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!product?._id) {
+      setError('Invalid product');
+      return;
+    }
+
+    setError('');
+    
+    try {
+      await addToCart({
+        _id: product._id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        images: product.images,
+        quantity: 1
+      });
+    } catch (error) {
+      console.error('Add to cart error:', error);
+      setError('Failed to add to cart');
+    }
+  };
+
+  const handleQuickView = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (onQuickView && product) {
+      onQuickView(product);
+    }
+  };
+
+  const checkWishlistStatus = async () => {
+    if (!user || !token || !product?._id) return;
+    
+    try {
+      const response = await wishlistAPI.check(product._id, token);
+      setIsInWishlist(response.data?.isInWishlist || false);
+    } catch (error) {
+      console.error('Error checking wishlist status:', error);
+    }
+  };
+
+  const handleWishlistToggle = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!user) {
+      toast.error('Please login to add to wishlist');
+      navigate('/login');
+      return;
+    }
+
+    if (!product?._id) {
+      toast.error('Invalid product');
+      return;
+    }
+
+    setWishlistLoading(true);
+    
+    try {
+      if (isInWishlist) {
+        await wishlistAPI.remove(product._id, token);
+        setIsInWishlist(false);
+        toast.success('Removed from wishlist');
+      } else {
+        await wishlistAPI.add(product._id, token);
+        setIsInWishlist(true);
+        toast.success('Added to wishlist');
+      }
+    } catch (error) {
+      console.error('Wishlist error:', error);
+      toast.error(error.response?.data?.message || 'Failed to update wishlist');
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    checkWishlistStatus();
+  }, [user, product?._id]);
+
+  if (!product) {
+    return null;
+  }
+
+  const displayPrice = product.price || 0;
+  const displayOriginalPrice = product.originalPrice || 0;
+  const hasDiscount = displayOriginalPrice > displayPrice;
+  const discountPercent = hasDiscount 
+    ? Math.round(((displayOriginalPrice - displayPrice) / displayOriginalPrice) * 100)
+    : 0;
+
+  return (
+    <div className="card h-100 border-0 shadow-sm position-relative">
+      {discountPercent > 0 && (
+        <span className="position-absolute top-0 end-0 m-2 badge bg-danger z-1">
+          {discountPercent}% OFF
+        </span>
+      )}
+      <Link to={`/product/${product._id}`} className="text-decoration-none">
+        <img 
+          src={product.image || product.images?.[0] || '/assets/no-image.svg'} 
+          className="card-img-top" 
+          alt={product.name || 'Product'} 
+          style={{height: '200px', objectFit: 'cover'}} 
+          onError={(e) => { e.target.src = '/assets/no-image.svg'; }}
+        />
+      </Link>
+      <div className="card-body">
+        <Link to={`/product/${product._id}`} className="text-decoration-none">
+          <h6 className="card-title text-dark">{product.name || 'Unnamed Product'}</h6>
+        </Link>
+        <div className="d-flex align-items-center mb-2">
+          <span className="badge bg-warning text-dark me-2">{product.rating || 4.5} ★</span>
+          <small className="text-muted">({product.reviews || product.numReviews || 0})</small>
+        </div>
+        <div className="d-flex align-items-center gap-2 mb-1">
+          <span className="fw-bold text-warning fs-5">₹{displayPrice.toLocaleString()}</span>
+          {hasDiscount && (
+            <span className="text-muted text-decoration-line-through">₹{displayOriginalPrice.toLocaleString()}</span>
+          )}
+        </div>
+        {product.stock <= 5 && product.stock > 0 && (
+          <small className="text-danger fw-bold">Only {product.stock} left!</small>
+        )}
+        {product.category && (
+          <small className="text-muted d-block">{product.category}</small>
+        )}
+      </div>
+      <div className="card-footer bg-transparent border-0">
+        <div className="d-flex gap-2 mb-2">
+          <button 
+            className="btn btn-warning flex-grow-1 fw-bold"
+            onClick={handleAddToCart}
+            disabled={loading || product.stock === 0}
+          >
+            {loading ? 'Adding...' : product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+          </button>
+          {user && (
+            <button 
+              className={`btn ${isInWishlist ? 'btn-danger' : 'btn-outline-danger'}`}
+              onClick={handleWishlistToggle}
+              disabled={wishlistLoading}
+              title={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+            >
+              {wishlistLoading ? (
+                <span className="spinner-border spinner-border-sm" role="status"></span>
+              ) : (
+                <i className={`fas fa-heart${isInWishlist ? '' : '-o'}`}></i>
+              )}
+            </button>
+          )}
+        </div>
+        {onQuickView && (
+          <button 
+            className="btn btn-outline-secondary btn-sm w-100"
+            onClick={handleQuickView}
+          >
+            <i className="fas fa-eye me-1"></i> Quick View
+          </button>
+        )}
+        {error && (
+          <div className="alert alert-danger alert-sm mt-2 mb-0" role="alert">
+            {error}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ProductCard;

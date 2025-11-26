@@ -1,0 +1,200 @@
+/* Comprehensive Icon Fix for Font Awesome Issues */
+
+/* Force Font Awesome to load properly */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css');
+
+/* Ensure all icon classes use Font Awesome font */
+.fa, .fas, .far, .fab, .fal, .fad {
+  font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", "FontAwesome" !important;
+  font-weight: 900 !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  text-rendering: auto !important;
+  line-height: 1 !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  display: inline-block !important;
+  text-decoration: none !important;
+}
+
+.far {
+  font-weight: 400 !important;
+}
+
+.fab {
+  font-weight: 400 !important;
+  font-family: "Font Awesome 6 Brands", "Font Awesome 6 Free" !important;
+}
+
+/* Fix for specific icons that commonly break */
+.fa-shopping-cart::before { content: "\f07a" !important; }
+.fa-user::before { content: "\f007" !important; }
+.fa-heart::before { content: "\f004" !important; }
+.fa-star::before { content: "\f005" !important; }
+.fa-search::before { content: "\f002" !important; }
+.fa-bars::before { content: "\f0c9" !important; }
+.fa-times::before { content: "\f00d" !important; }
+.fa-plus::before { content: "\f067" !important; }
+.fa-minus::before { content: "\f068" !important; }
+.fa-check::before { content: "\f00c" !important; }
+.fa-check-circle::before { content: "\f058" !important; }
+.fa-shopping-bag::before { content: "\f290" !important; }
+.fa-sign-out-alt::before { content: "\f2f5" !important; }
+
+/* Social Media Icons */
+.fa-facebook::before { content: "\f09a" !important; }
+.fa-twitter::before { content: "\f099" !important; }
+.fa-whatsapp::before { content: "\f232" !important; }
+.fa-instagram::before { content: "\f16d" !important; }
+.fa-linkedin::before { content: "\f08c" !important; }
+.fa-youtube::before { content: "\f167" !important; }
+
+/* E-commerce specific icons */
+.fa-tags::before { content: "\f02c" !important; }
+.fa-percent::before { content: "\f295" !important; }
+.fa-gift::before { content: "\f06b" !important; }
+.fa-credit-card::before { content: "\f09d" !important; }
+.fa-map-marker-alt::before { content: "\f3c5" !important; }
+.fa-bolt::before { content: "\f0e7" !important; }
+.fa-certificate::before { content: "\f0a3" !important; }
+.fa-thumbs-up::before { content: "\f164" !important; }
+.fa-play-circle::before { content: "\f144" !important; }
+.fa-exchange-alt::before { content: "\f362" !important; }
+.fa-envelope::before { content: "\f0e0" !important; }
+.fa-copy::before { content: "\f0c5" !important; }
+.fa-telegram::before { content: "\f2c6" !important; }
+.fa-spinner::before { content: "\f110" !important; }
+.fa-cog::before { content: "\f013" !important; }
+.fa-edit::before { content: "\f044" !important; }
+.fa-trash::before { content: "\f1f8" !important; }
+.fa-eye::before { content: "\f06e" !important; }
+.fa-download::before { content: "\f019" !important; }
+
+/* Ensure icons are visible and not showing as boxes */
+i[class*="fa-"] {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: inline-block !important;
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  border: none !important;
+  text-indent: 0 !important;
+  overflow: visible !important;
+}
+
+/* Fix for buttons with icons */
+.btn i[class*="fa-"] {
+  margin-right: 0.25rem;
+}
+
+/* Fix for navbar icons */
+.navbar i[class*="fa-"] {
+  font-size: inherit;
+}
+
+/* Fallback system - if Font Awesome fails, show text alternatives */
+.fa-shopping-cart:not(:before) {
+  font-size: 0;
+}
+
+.fa-shopping-cart:not(:before)::after {
+  content: "Cart";
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+.fa-user:not(:before)::after {
+  content: "User";
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+.fa-heart:not(:before)::after {
+  content: "♥";
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.fa-facebook:not(:before)::after {
+  content: "FB";
+  font-size: 0.75rem;
+  font-family: inherit;
+}
+
+.fa-twitter:not(:before)::after {
+  content: "TW";
+  font-size: 0.75rem;
+  font-family: inherit;
+}
+
+.fa-whatsapp:not(:before)::after {
+  content: "WA";
+  font-size: 0.75rem;
+  font-family: inherit;
+}
+
+/* Force reload Font Awesome if it's not working */
+@supports not (content: "\f007") {
+  .fas, .far, .fab {
+    font-family: Arial, sans-serif !important;
+  }
+  
+  .fa-shopping-cart::before {
+    content: "🛒" !important;
+  }
+  
+  .fa-user::before {
+    content: "👤" !important;
+  }
+  
+  .fa-heart::before {
+    content: "❤️" !important;
+  }
+  
+  .fa-star::before {
+    content: "⭐" !important;
+  }
+  
+  .fa-facebook::before {
+    content: "📘" !important;
+  }
+  
+  .fa-twitter::before {
+    content: "🐦" !important;
+  }
+  
+  .fa-whatsapp::before {
+    content: "💬" !important;
+  }
+}
+
+/* Additional fixes for common issues */
+.fa-stack {
+  position: relative;
+  display: inline-block;
+  width: 2em;
+  height: 2em;
+  line-height: 2em;
+  vertical-align: middle;
+}
+
+/* Ensure proper sizing */
+.fa-xs { font-size: 0.75em; }
+.fa-sm { font-size: 0.875em; }
+.fa-lg { font-size: 1.33333em; line-height: 0.75em; vertical-align: -0.0667em; }
+.fa-xl { font-size: 1.5em; }
+.fa-2x { font-size: 2em; }
+.fa-3x { font-size: 3em; }
+.fa-4x { font-size: 4em; }
+.fa-5x { font-size: 5em; }
+
+/* Fix for spinning icons */
+.fa-spin {
+  animation: fa-spin 2s infinite linear;
+}
+
+@keyframes fa-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

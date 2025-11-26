@@ -1,0 +1,152 @@
+import React, { useState, useEffect } from 'react';
+import { orderAPI } from '../../utils/api';
+import { useAuth } from '../../user/context/AuthContext';
+import AlertModal from '../../user/components/AlertModal';
+
+const OrderManagement = () => {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [alert, setAlert] = useState({ show: false, type: 'success', message: '' });
+  const { token } = useAuth();
+
+  useEffect(() => {
+    fetchOrders();
+  }, [token]);
+
+  const fetchOrders = async () => {
+    try {
+      if (!token) {
+        setAlert({ show: true, type: 'error', message: 'Please login to view orders' });
+        setLoading(false);
+        return;
+      }
+      const response = await orderAPI.getAll({}, token);
+      setOrders(response.data || []);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      setAlert({ show: true, type: 'error', message: 'Failed to fetch orders' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusUpdate = async (order, newStatus) => {
+    try {
+      const orderId = order.id || order._id;
+      await orderAPI.updateStatus(orderId, newStatus);
+      setAlert({ show: true, type: 'success', message: 'Order status updated!' });
+      fetchOrders();
+    } catch (error) {
+      setAlert({ show: true, type: 'error', message: 'Failed to update order status' });
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const colors = { 'pending': 'warning', 'processing': 'info', 'shipped': 'primary', 'delivered': 'success', 'cancelled': 'danger' };
+    return colors[status] || 'secondary';
+  };
+
+  const filteredOrders = orders.filter(order => {
+    const matchStatus = statusFilter === 'all' || order.status === statusFilter;
+    const matchSearch = !searchQuery || 
+      order.id?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order.userName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order.userEmail?.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchStatus && matchSearch;
+  });
+
+  return (
+    <div>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2 className="fw-bold">Order Management</h2>
+      </div>
+
+      <div className="card shadow-sm mb-4">
+        <div className="card-body">
+          <div className="row g-3">
+            <div className="col-md-6">
+              <input 
+                type="text" 
+                className="form-control" 
+                placeholder="Search by Order ID, Name, Email..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <div className="col-md-6">
+              <select className="form-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card shadow-sm">
+        <div className="card-body p-0">
+          <div className="table-responsive">
+            <table className="table table-hover mb-0">
+              <thead className="table-light">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Email</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr><td colSpan="7" className="text-center py-4">Loading orders...</td></tr>
+                ) : filteredOrders.length === 0 ? (
+                  <tr><td colSpan="7" className="text-center py-4">No orders found</td></tr>
+                ) : (
+                  filteredOrders.map((order) => (
+                    <tr key={order.id || order._id}>
+                      <td className="fw-bold">#{order.id?.slice(-6) || order._id?.slice(-6)}</td>
+                      <td>{order.userName || 'Unknown'}</td>
+                      <td>{order.userEmail || 'No email'}</td>
+                      <td>{new Date(order.createdAt).toLocaleDateString()}</td>
+                      <td className="fw-bold text-success">₹{(order.total || 0).toLocaleString()}</td>
+                      <td>
+                        <select 
+                          className={`form-select form-select-sm bg-${getStatusBadge(order.status)} text-white`}
+                          value={order.status || 'pending'}
+                          onChange={(e) => handleStatusUpdate(order, e.target.value)}
+                          style={{ width: 'auto', border: 'none' }}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="processing">Processing</option>
+                          <option value="shipped">Shipped</option>
+                          <option value="delivered">Delivered</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button className="btn btn-sm btn-outline-primary">
+                          <i className="fas fa-eye"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <AlertModal show={alert.show} type={alert.type} message={alert.message} onClose={() => setAlert({ ...alert, show: false })} />
+    </div>
+  );
+};
+
+export default OrderManagement;

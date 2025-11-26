@@ -1,0 +1,11 @@
+/* Quick fixes for icons and UI */
+.fas, .far, .fab {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+}
+.far { font-weight: 400 !important; }
+.fab { font-family: "Font Awesome 6 Brands" !important; }
+
+/* Hover effects */
+.hover-lift:hover { transform: translateY(-2px); transition: all 0.3s; }
+.hover-zoom:hover { transform: scale(1.02); transition: all 0.3s; }
