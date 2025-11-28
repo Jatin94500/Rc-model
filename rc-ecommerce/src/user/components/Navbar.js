@@ -74,8 +74,36 @@ const Navbar = () => {
             </li>
           </ul>
           
-          <div className="d-flex align-items-center">
-            <div className="me-3 d-none d-lg-block">
+          <ul className="navbar-nav ms-auto">
+            <li className="nav-item d-lg-none">
+              <Link className="nav-link" to="/cart">
+                <i className="fas fa-shopping-cart me-2"></i>Cart {itemCount > 0 && `(${itemCount})`}
+              </Link>
+            </li>
+            {user ? (
+              <>
+                <li className="nav-item d-lg-none">
+                  <Link className="nav-link" to="/profile"><i className="fas fa-user me-2"></i>Profile</Link>
+                </li>
+                <li className="nav-item d-lg-none">
+                  <Link className="nav-link" to="/orders"><i className="fas fa-shopping-bag me-2"></i>Orders</Link>
+                </li>
+                <li className="nav-item d-lg-none">
+                  <Link className="nav-link" to="/wishlist"><i className="fas fa-heart me-2"></i>Wishlist</Link>
+                </li>
+                <li className="nav-item d-lg-none">
+                  <button className="nav-link btn btn-link" onClick={handleLogout}><i className="fas fa-sign-out-alt me-2"></i>Logout</button>
+                </li>
+              </>
+            ) : (
+              <li className="nav-item d-lg-none">
+                <Link className="nav-link" to="/login"><i className="fas fa-user me-2"></i>Login</Link>
+              </li>
+            )}
+          </ul>
+          
+          <div className="d-none d-lg-flex align-items-center">
+            <div className="me-3">
               <SearchBar />
             </div>
             

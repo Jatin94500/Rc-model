@@ -10,6 +10,9 @@ import Sidebar from '../components/Sidebar';
 import Banner from '../components/Banner';
 import SkeletonCard from '../components/SkeletonCard';
 import SEO from '../components/SEO';
+import NotificationPrompt from '../components/NotificationPrompt';
+import SearchBar from '../components/SearchBar';
+import MobileHome from './MobileHome';
 
 const Home = () => {
   const { addToCart } = useCart();
@@ -23,6 +26,13 @@ const Home = () => {
   const [categories, setCategories] = useState([]);
   const [banners, setBanners] = useState([]);
   const [homeConfig, setHomeConfig] = useState(null);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const setupRealtimeListeners = async () => {
@@ -101,8 +111,23 @@ const Home = () => {
     }
   };
 
+  if (isMobile) {
+    return (
+      <>
+        <NotificationPrompt />
+        <SEO 
+          title="Home"
+          description="Shop premium RC planes, helicopters, drones, and cars. Best quality RC models with fast shipping across India."
+          keywords="RC planes, RC helicopters, drones, RC cars, hobby store"
+        />
+        <MobileHome />
+      </>
+    );
+  }
+
   return (
     <>
+      <NotificationPrompt />
       <SEO 
         title="Home"
         description="Shop premium RC planes, helicopters, drones, and cars. Best quality RC models with fast shipping across India."
@@ -110,6 +135,13 @@ const Home = () => {
       />
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       <div>
+      {/* Mobile Search Bar */}
+      <div className="d-lg-none bg-dark py-3">
+        <div className="container-fluid px-3">
+          <SearchBar />
+        </div>
+      </div>
+
       {/* 1. Banner */}
       {homeConfig?.banner ? (
         <Banner 
@@ -140,12 +172,25 @@ const Home = () => {
         />
       )}
 
+      {/* Quick Categories - Mobile Horizontal Scroll */}
+      <section className="py-3 bg-light d-lg-none">
+        <div className="container">
+          <div className="d-flex gap-2 overflow-auto pb-2" style={{scrollbarWidth: 'none', msOverflowStyle: 'none'}}>
+            {categories.slice(0, 6).map(cat => (
+              <Link key={cat.id} to={`/products?category=${cat.slug}`} className="btn btn-sm btn-outline-warning text-nowrap">
+                <i className={cat.icon || 'fas fa-tag'}></i> {cat.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 2. Products with Left Sidebar */}
-      <section className="py-5 bg-white">
+      <section className="py-4 py-lg-5 bg-white">
         <div className="container">
           <div className="row g-4">
             {/* Left Sidebar - Ads & Offers */}
-            <div className="col-lg-3">
+            <div className="col-lg-3 d-none d-lg-block">
               <Sidebar />
             </div>
 
@@ -155,10 +200,10 @@ const Home = () => {
                 <h2 className="fw-bold text-dark">{homeConfig?.featuredProducts?.title || 'Featured Products'}</h2>
                 <Link to="/products" className="btn btn-outline-warning">View All Products</Link>
               </div>
-              <div className="row g-4">
+              <div className="row g-3">
                 {loading ? (
                   [...Array(8)].map((_, index) => (
-                    <div key={index} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                    <div key={index} className="col-xl-3 col-lg-4 col-md-6 col-6">
                       <SkeletonCard />
                     </div>
                   ))
@@ -168,7 +213,7 @@ const Home = () => {
                       Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
                     
                     return (
-                      <div key={product._id} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                      <div key={product._id} className="col-xl-3 col-lg-4 col-md-6 col-6">
                         <div className="card h-100 border-0 shadow-sm position-relative">
                           {discountPercent > 0 && (
                             <span className="position-absolute top-0 end-0 m-2 badge bg-danger z-1">
@@ -232,12 +277,12 @@ const Home = () => {
       {(homeConfig?.specialOffers?.enabled || (Array.isArray(banners) && banners.filter(b => b.position === 'middle').length > 0)) && (
         <section className="py-5 bg-dark text-white">
           <div className="container">
-            <h2 className="text-center fw-bold mb-5">
+            <h2 className="text-center fw-bold mb-4">
               <span className="text-warning">{homeConfig?.specialOffers?.title || 'Special'}</span> Offers
             </h2>
-            <div className="row g-4">
+            <div className="row g-3">
               {Array.isArray(banners) && banners.filter(b => b.position === 'middle').slice(0, 3).map((banner) => (
-                <div key={banner._id} className="col-md-4">
+                <div key={banner._id} className="col-md-4 col-6">
                   <Link to={banner.link || '/products'} className="text-decoration-none">
                     <div className="card bg-dark border-warning">
                       <img src={banner.image} className="card-img-top" alt={banner.title} style={{height: '200px', objectFit: 'cover'}} />
@@ -268,10 +313,10 @@ const Home = () => {
           </h2>
           <div className="row g-4">
             <div className="col-lg-9">
-              <div className="row g-4">
+              <div className="row g-3">
                 {Array.isArray(categories) && categories.length > 0 ? (
                   categories.map((category) => (
-                    <div key={category._id} className="col-lg-4 col-md-4 col-sm-6">
+                    <div key={category._id} className="col-lg-4 col-md-4 col-6">
                       <Link to={`/products?category=${category.slug}`} className="text-decoration-none">
                         <div className="card h-100 border-0 shadow-sm">
                           {category.image ? (
@@ -298,7 +343,7 @@ const Home = () => {
             </div>
 
             {/* Right Sidebar Ads */}
-            <div className="col-lg-3">
+            <div className="col-lg-3 d-none d-lg-block">
               <div className="sticky-top" style={{top: '80px', zIndex: 1}}>
                 {/* Trending Products */}
                 <div className="card border-0 shadow-sm mb-3">
@@ -400,8 +445,8 @@ const Home = () => {
         <section className="py-5 bg-warning">
           <div className="container">
             {Array.isArray(banners) && banners.filter(b => b.position === 'bottom').slice(0, 1).map(banner => (
-              <div key={banner._id} className="row align-items-center">
-                <div className="col-md-6">
+              <div key={banner._id} className="row align-items-center g-4">
+                <div className="col-md-6 mb-3 mb-md-0">
                   <img src={banner.image} className="img-fluid rounded shadow" alt={banner.title} />
                 </div>
                 <div className="col-md-6 text-dark">
@@ -418,8 +463,32 @@ const Home = () => {
         </section>
       )}
 
+      {/* Trust Badges */}
+      <section className="py-4 bg-white border-top">
+        <div className="container">
+          <div className="row g-3 text-center">
+            <div className="col-6 col-md-3">
+              <i className="fas fa-shield-alt text-success fs-3 mb-2"></i>
+              <p className="small mb-0 fw-semibold">Secure Payment</p>
+            </div>
+            <div className="col-6 col-md-3">
+              <i className="fas fa-undo text-primary fs-3 mb-2"></i>
+              <p className="small mb-0 fw-semibold">7 Days Return</p>
+            </div>
+            <div className="col-6 col-md-3">
+              <i className="fas fa-shipping-fast text-warning fs-3 mb-2"></i>
+              <p className="small mb-0 fw-semibold">Fast Delivery</p>
+            </div>
+            <div className="col-6 col-md-3">
+              <i className="fas fa-headset text-info fs-3 mb-2"></i>
+              <p className="small mb-0 fw-semibold">24/7 Support</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 6. Why Choose Us */}
-      <section className="py-5 bg-dark text-white">
+      <section className="py-4 py-lg-5 bg-dark text-white">
         <div className="container text-center">
           <div className="row justify-content-center">
             <div className="col-lg-8">
@@ -427,20 +496,20 @@ const Home = () => {
                 Why Choose <span className="text-warning">Wing Hobbies</span>?
               </h2>
               <div className="row g-4">
-                <div className="col-md-4">
+                <div className="col-md-4 col-6 mb-4">
                   <i className="fas fa-award display-4 text-warning mb-3"></i>
                   <h5>Premium Quality</h5>
-                  <p>Only authentic RC models from top brands</p>
+                  <p className="small">Only authentic RC models from top brands</p>
                 </div>
-                <div className="col-md-4">
+                <div className="col-md-4 col-6 mb-4">
                   <i className="fas fa-users display-4 text-warning mb-3"></i>
                   <h5>Expert Support</h5>
-                  <p>RC enthusiasts helping RC enthusiasts</p>
+                  <p className="small">RC enthusiasts helping RC enthusiasts</p>
                 </div>
-                <div className="col-md-4">
+                <div className="col-md-4 col-12 mb-4">
                   <i className="fas fa-rocket display-4 text-warning mb-3"></i>
                   <h5>Fast Delivery</h5>
-                  <p>Quick shipping across India</p>
+                  <p className="small">Quick shipping across India</p>
                 </div>
               </div>
             </div>
@@ -449,6 +518,15 @@ const Home = () => {
       </section>
 
     </div>
+
+    {/* Back to Top Button */}
+    <button 
+      className="btn btn-warning position-fixed bottom-0 end-0 m-3 rounded-circle shadow-lg"
+      style={{width: '50px', height: '50px', zIndex: 1040}}
+      onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})}
+    >
+      <i className="fas fa-arrow-up"></i>
+    </button>
     </>
   );
 };

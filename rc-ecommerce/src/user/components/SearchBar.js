@@ -69,7 +69,7 @@ const SearchBar = () => {
   return (
     <div className="position-relative" ref={searchRef}>
       <form onSubmit={handleSearch} className="d-flex">
-        <div className="input-group">
+        <div className="input-group" style={{maxWidth: '100%'}}>
           <input 
             className="form-control" 
             type="search" 
@@ -77,10 +77,10 @@ const SearchBar = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onFocus={() => searchQuery.length > 1 && setShowSuggestions(true)}
-            style={{ width: '300px' }}
+            style={{ minWidth: '0', flex: '1' }}
             autoComplete="off"
           />
-          <button className="btn" type="submit" style={{backgroundColor: '#ffc107', color: '#000', border: 'none'}}>
+          <button className="btn" type="submit" style={{backgroundColor: '#ffc107', color: '#000', border: 'none', flexShrink: '0'}}>
             <i className="fas fa-search"></i>
           </button>
         </div>

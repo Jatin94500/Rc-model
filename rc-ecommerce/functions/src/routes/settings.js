@@ -3,10 +3,10 @@ const { db } = require('../config/firebase');
 const { requireAdmin } = require('../middleware/auth');
 const router = express.Router();
 
-router.get('/', requireAdmin, async (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const doc = await db.collection('settings').doc('general').get();
-    res.json({ success: true, data: doc.exists ? doc.data() : {} });
+    const snapshot = await db.ref('settings').once('value');
+    res.json({ success: true, data: snapshot.exists() ? snapshot.val() : {} });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching settings' });
   }
@@ -14,7 +14,7 @@ router.get('/', requireAdmin, async (req, res) => {
 
 router.put('/', requireAdmin, async (req, res) => {
   try {
-    await db.collection('settings').doc('general').set(req.body, { merge: true });
+    await db.ref('settings').update(req.body);
     res.json({ success: true, data: req.body });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error updating settings' });

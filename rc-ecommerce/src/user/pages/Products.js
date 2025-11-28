@@ -157,6 +157,12 @@ const Products = () => {
         <div className="row g-4">
           {/* Filters Sidebar */}
           <div className="col-lg-3">
+            {/* Mobile Filter Toggle */}
+            <button className="btn btn-warning w-100 mb-3 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+              <i className="fas fa-filter me-2"></i>{t('filters')} ({filteredProducts.length})
+            </button>
+            
+            <div className="collapse d-lg-block" id="filterCollapse">
             <div className="card border-0 shadow-sm sticky-top" style={{top: '100px', zIndex: 1020}}>
               <div className="card-header bg-warning">
                 <h5 className="mb-0 fw-bold">
@@ -251,6 +257,7 @@ const Products = () => {
                 </button>
               </div>
             </div>
+            </div>
           </div>
 
           {/* Products Grid */}
@@ -296,9 +303,9 @@ const Products = () => {
                 </div>
               </div>
             ) : filteredProducts.length > 0 ? (
-              <div className="row g-4">
+              <div className="row g-3">
                 {filteredProducts.map((product) => (
-                  <div key={product._id} className="col-xl-3 col-lg-4 col-md-6">
+                  <div key={product._id} className="col-xl-3 col-lg-4 col-md-6 col-6">
                     <ProductCard product={product} />
                   </div>
                 ))}

@@ -1,9 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import api from '../../services/api';
+import { toast } from 'react-toastify';
 
 const CartPage = () => {
-  const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
+  const { cartItems, updateQuantity, removeFromCart, getCartTotal, addToCart } = useCart();
+  const [suggestions, setSuggestions] = useState([]);
+  const [addingToCart, setAddingToCart] = useState({});
+
+  useEffect(() => {
+    const fetchSuggestions = async () => {
+      try {
+        const res = await api.get('/products?limit=8');
+        if (res.data.success) {
+          const cartProductIds = cartItems.map(item => item.productId);
+          const filtered = res.data.data.filter(p => !cartProductIds.includes(p.id));
+          setSuggestions(filtered.slice(0, 4));
+        }
+      } catch (err) {
+        console.error('Error fetching suggestions:', err);
+      }
+    };
+    if (cartItems.length > 0) fetchSuggestions();
+  }, [cartItems]);
+
+  const handleAddToCart = async (product) => {
+    setAddingToCart(prev => ({ ...prev, [product.id]: true }));
+    try {
+      await addToCart(product);
+      toast.success('Added to cart!');
+      setSuggestions(prev => prev.filter(p => p.id !== product.id));
+    } catch (err) {
+      toast.error('Failed to add to cart');
+    } finally {
+      setAddingToCart(prev => ({ ...prev, [product.id]: false }));
+    }
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -57,8 +90,7 @@ const CartPage = () => {
                                 style={{width: '80px', height: '80px', objectFit: 'cover'}}
                               />
                               <div>
-                                <h6 className="mb-1 fw-bold">{item.name}</h6>
-                                <small className="text-muted">Model #{item._id || item.id || item.productId}</small>
+                                <h6 className="mb-0 fw-bold">{item.name}</h6>
                               </div>
                             </div>
                           </td>
@@ -131,6 +163,60 @@ const CartPage = () => {
                 <i className="fas fa-arrow-left me-2"></i>Continue Shopping
               </Link>
             </div>
+
+            {/* Product Suggestions */}
+            {suggestions.length > 0 && (
+              <div className="mt-4">
+                <h5 className="fw-bold mb-3">You May Also Like</h5>
+                <div className="d-flex gap-2 gap-md-3 pb-2" style={{overflowX: 'auto', scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch', scrollSnapType: 'x mandatory'}}>
+                  {suggestions.map(product => (
+                    <div key={product.id} style={{minWidth: '150px', maxWidth: '150px', scrollSnapAlign: 'start'}} className="d-md-none">
+                      <div className="card h-100 shadow-sm">
+                        <Link to={`/product/${product.id}`}>
+                          <img src={product.image} alt={product.name} className="card-img-top" style={{height: '120px', objectFit: 'cover'}} />
+                        </Link>
+                        <div className="card-body p-2">
+                          <Link to={`/product/${product.id}`} className="text-decoration-none text-dark">
+                            <h6 className="mb-1" style={{fontSize: '0.75rem', height: '2.2rem', overflow: 'hidden', lineHeight: '1.1'}}>{product.name}</h6>
+                          </Link>
+                          <p className="text-warning fw-bold mb-2" style={{fontSize: '0.85rem'}}>₹{product.price?.toLocaleString()}</p>
+                          <button 
+                            className="btn btn-warning btn-sm w-100 fw-bold py-1" 
+                            style={{fontSize: '0.75rem'}}
+                            onClick={() => handleAddToCart(product)}
+                            disabled={addingToCart[product.id]}
+                          >
+                            {addingToCart[product.id] ? <i className="fas fa-spinner fa-spin"></i> : <><i className="fas fa-cart-plus"></i></>}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {suggestions.map(product => (
+                    <div key={product.id} style={{minWidth: '200px', maxWidth: '200px', scrollSnapAlign: 'start'}} className="d-none d-md-block">
+                      <div className="card h-100 shadow-sm">
+                        <Link to={`/product/${product.id}`}>
+                          <img src={product.image} alt={product.name} className="card-img-top" style={{height: '150px', objectFit: 'cover'}} />
+                        </Link>
+                        <div className="card-body p-2">
+                          <Link to={`/product/${product.id}`} className="text-decoration-none text-dark">
+                            <h6 className="mb-1" style={{fontSize: '0.85rem', height: '2.5rem', overflow: 'hidden'}}>{product.name}</h6>
+                          </Link>
+                          <p className="text-warning fw-bold mb-2" style={{fontSize: '0.9rem'}}>₹{product.price?.toLocaleString()}</p>
+                          <button 
+                            className="btn btn-warning btn-sm w-100 fw-bold" 
+                            onClick={() => handleAddToCart(product)}
+                            disabled={addingToCart[product.id]}
+                          >
+                            {addingToCart[product.id] ? <i className="fas fa-spinner fa-spin"></i> : <><i className="fas fa-cart-plus me-1"></i>Add</>}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="col-lg-4">

@@ -9,8 +9,9 @@ const ProductCard = ({ product, onQuickView }) => {
   const [error, setError] = useState('');
   const [isInWishlist, setIsInWishlist] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
   const { user, token } = useAuth();
-  const { addToCart, loading } = useCart();
+  const { addToCart } = useCart();
   const navigate = useNavigate();
 
   const handleAddToCart = async (e) => {
@@ -23,6 +24,7 @@ const ProductCard = ({ product, onQuickView }) => {
     }
 
     setError('');
+    setAddingToCart(true);
     
     try {
       await addToCart({
@@ -36,6 +38,8 @@ const ProductCard = ({ product, onQuickView }) => {
     } catch (error) {
       console.error('Add to cart error:', error);
       setError('Failed to add to cart');
+    } finally {
+      setAddingToCart(false);
     }
   };
 
@@ -125,45 +129,44 @@ const ProductCard = ({ product, onQuickView }) => {
           onError={(e) => { e.target.src = '/assets/no-image.svg'; }}
         />
       </Link>
-      <div className="card-body">
+      <div className="card-body p-2 p-md-3">
         <Link to={`/product/${product._id}`} className="text-decoration-none">
-          <h6 className="card-title text-dark">{product.name || 'Unnamed Product'}</h6>
+          <h6 className="card-title text-dark small mb-2" style={{fontSize: '0.9rem', lineHeight: '1.3'}}>{product.name || 'Unnamed Product'}</h6>
         </Link>
-        <div className="d-flex align-items-center mb-2">
-          <span className="badge bg-warning text-dark me-2">{product.rating || 4.5} ★</span>
-          <small className="text-muted">({product.reviews || product.numReviews || 0})</small>
+        <div className="d-flex align-items-center mb-1">
+          <span className="badge bg-warning text-dark me-1" style={{fontSize: '0.7rem'}}>{product.rating || 4.5} ★</span>
+          <small className="text-muted" style={{fontSize: '0.7rem'}}>({product.reviews || product.numReviews || 0})</small>
         </div>
-        <div className="d-flex align-items-center gap-2 mb-1">
-          <span className="fw-bold text-warning fs-5">₹{displayPrice.toLocaleString()}</span>
+        <div className="d-flex align-items-center gap-1 mb-1">
+          <span className="fw-bold text-warning" style={{fontSize: '1rem'}}>₹{displayPrice.toLocaleString()}</span>
           {hasDiscount && (
-            <span className="text-muted text-decoration-line-through">₹{displayOriginalPrice.toLocaleString()}</span>
+            <span className="text-muted text-decoration-line-through" style={{fontSize: '0.75rem'}}>₹{displayOriginalPrice.toLocaleString()}</span>
           )}
         </div>
         {product.stock <= 5 && product.stock > 0 && (
-          <small className="text-danger fw-bold">Only {product.stock} left!</small>
-        )}
-        {product.category && (
-          <small className="text-muted d-block">{product.category}</small>
+          <small className="text-danger fw-bold d-block" style={{fontSize: '0.7rem'}}>Only {product.stock} left!</small>
         )}
       </div>
-      <div className="card-footer bg-transparent border-0">
-        <div className="d-flex gap-2 mb-2">
+      <div className="card-footer bg-transparent border-0 p-2">
+        <div className="d-flex gap-1">
           <button 
-            className="btn btn-warning text-dark flex-grow-1 fw-bold d-flex align-items-center justify-content-center gap-2"
+            className="btn btn-sm flex-grow-1 fw-bold d-flex align-items-center justify-content-center"
+            style={{backgroundColor: '#ffc107', color: '#000', border: 'none', fontSize: '0.75rem', padding: '0.4rem 0.5rem'}}
             onClick={handleAddToCart}
-            disabled={loading || product.stock === 0}
+            disabled={addingToCart || product.stock === 0}
           >
-            {loading ? (
-              <><span className="spinner-border spinner-border-sm" role="status"></span> Adding...</>
+            {addingToCart ? (
+              <><span className="spinner-border spinner-border-sm" role="status"></span><span className="d-none d-md-inline ms-1">Adding...</span></>
             ) : product.stock === 0 ? (
-              'Out of Stock'
+              <span style={{fontSize: '0.7rem'}}>Out of Stock</span>
             ) : (
-              <><i className="fas fa-shopping-cart"></i> Add to Cart</>
+              <><i className="fas fa-shopping-cart"></i><span className="d-none d-md-inline ms-1">Add to Cart</span></>
             )}
           </button>
           {user && (
             <button 
-              className={`btn ${isInWishlist ? 'btn-danger' : 'btn-outline-danger'}`}
+              className={`btn btn-sm ${isInWishlist ? 'btn-danger' : 'btn-outline-danger'}`}
+              style={{padding: '0.4rem 0.6rem'}}
               onClick={handleWishlistToggle}
               disabled={wishlistLoading}
               title={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
@@ -178,7 +181,8 @@ const ProductCard = ({ product, onQuickView }) => {
         </div>
         {onQuickView && (
           <button 
-            className="btn btn-outline-secondary btn-sm w-100"
+            className="btn btn-outline-secondary btn-sm w-100 mt-1 d-none d-md-block"
+            style={{fontSize: '0.75rem', padding: '0.3rem'}}
             onClick={handleQuickView}
           >
             <i className="fas fa-eye me-1"></i> Quick View

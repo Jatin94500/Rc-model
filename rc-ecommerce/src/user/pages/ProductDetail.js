@@ -391,21 +391,36 @@ const ProductDetail = () => {
                       <span className="position-absolute top-0 end-0 m-2 badge bg-danger">{discount}% OFF</span>
                     )}
                   </Link>
-                  <div className="card-body">
+                  <div className="card-body p-2">
                     <Link to={`/product/${itemId}`} className="text-decoration-none text-dark">
-                      <h6 className="card-title text-truncate mb-2">{item.name}</h6>
+                      <h6 className="card-title mb-2" style={{fontSize: '0.9rem', lineHeight: '1.3'}}>{item.name}</h6>
                     </Link>
-                    <div className="d-flex align-items-center gap-2 mb-2">
-                      <span className="fw-bold text-dark">₹{item.price?.toLocaleString()}</span>
+                    <div className="d-flex align-items-center gap-1 mb-2">
+                      <span className="fw-bold text-warning">₹{item.price?.toLocaleString()}</span>
                       {item.originalPrice && discount > 0 && (
-                        <small className="text-muted text-decoration-line-through">₹{item.originalPrice.toLocaleString()}</small>
+                        <small className="text-muted text-decoration-line-through" style={{fontSize: '0.75rem'}}>₹{item.originalPrice.toLocaleString()}</small>
                       )}
                     </div>
                     {item.rating && (
-                      <div className="text-warning small">
+                      <div className="text-warning small mb-2">
                         <i className="fas fa-star"></i> {item.rating}
                       </div>
                     )}
+                  </div>
+                  <div className="card-footer bg-transparent border-0 p-2">
+                    <button 
+                      className="btn btn-sm w-100"
+                      style={{backgroundColor: '#ffc107', color: '#000', border: 'none', fontSize: '0.75rem', padding: '0.4rem'}}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        addToCart({ ...item, quantity: 1 });
+                        toast.success('Added to cart!');
+                      }}
+                      disabled={item.stock === 0}
+                    >
+                      <i className="fas fa-shopping-cart me-1"></i>
+                      {item.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                    </button>
                   </div>
                 </div>
               </div>

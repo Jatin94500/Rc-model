@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { orderAPI, razorpayAPI } from '../../utils/api';
+import { orderAPI, razorpayAPI, productAPI, settingsAPI } from '../../utils/api';
 import api from '../../utils/api';
 import AlertModal from '../components/AlertModal';
+import { toast } from '../../utils/toast';
 
 const Checkout = () => {
   const { cartItems, getCartTotal, clearCart } = useCart();
@@ -29,10 +30,49 @@ const Checkout = () => {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [discount, setDiscount] = useState(0);
   const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [recommendedProducts, setRecommendedProducts] = useState([]);
+  const [shippingSettings, setShippingSettings] = useState({
+    freeShippingThreshold: 999,
+    standardShippingCost: 40,
+    expressShippingCost: 80
+  });
 
   useEffect(() => {
     setSelectedPayment('cod');
-  }, []);
+    fetchRecommendedProducts();
+    fetchShippingSettings();
+  }, [cartItems]);
+
+  const fetchShippingSettings = async () => {
+    try {
+      const response = await settingsAPI.get();
+      if (response.data?.success && response.data.data) {
+        setShippingSettings({
+          freeShippingThreshold: response.data.data.freeShippingThreshold || 999,
+          standardShippingCost: response.data.data.standardShippingCost || 40,
+          expressShippingCost: response.data.data.expressShippingCost || 80
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching shipping settings:', error);
+    }
+  };
+
+  const fetchRecommendedProducts = async () => {
+    try {
+      if (!cartItems || cartItems.length === 0) return;
+      const categories = [...new Set(cartItems.map(item => item.category).filter(Boolean))];
+      if (categories.length === 0) return;
+      
+      const response = await productAPI.getAll({ category: categories[0], limit: 4 });
+      const filtered = (response.data?.data || response.data || []).filter(p => 
+        !cartItems.some(item => (item._id || item.id) === (p._id || p.id))
+      ).slice(0, 4);
+      setRecommendedProducts(filtered);
+    } catch (error) {
+      console.error('Error fetching recommended products:', error);
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -148,20 +188,8 @@ const Checkout = () => {
           return;
         }
         
-        // Enterprise shipping calculation
-        const shippingZones = {
-          'Delhi': { cost: 0, days: 1 },
-          'Mumbai': { cost: 0, days: 2 },
-          'Bangalore': { cost: 0, days: 2 },
-          'Chennai': { cost: 40, days: 3 },
-          'Kolkata': { cost: 40, days: 3 },
-          'Hyderabad': { cost: 40, days: 3 },
-          'Pune': { cost: 60, days: 4 },
-          'Ahmedabad': { cost: 60, days: 4 }
-        };
-        
-        const shippingInfo = shippingZones[formData.state] || { cost: 80, days: 5 };
-        const shippingCost = cartTotal > 999 ? 0 : shippingInfo.cost;
+        // Dynamic shipping calculation from settings
+        const shippingCost = cartTotal >= shippingSettings.freeShippingThreshold ? 0 : shippingSettings.standardShippingCost;
         
         // GST calculation based on product categories
         const taxRate = 0.18; // 18% GST for electronics
@@ -505,18 +533,7 @@ const Checkout = () => {
                 <span>Shipping</span>
                 {(() => {
                   const cartTotal = getCartTotal();
-                  const shippingZones = {
-                    'Delhi': { cost: 0, days: 1 },
-                    'Mumbai': { cost: 0, days: 2 },
-                    'Bangalore': { cost: 0, days: 2 },
-                    'Chennai': { cost: 40, days: 3 },
-                    'Kolkata': { cost: 40, days: 3 },
-                    'Hyderabad': { cost: 40, days: 3 },
-                    'Pune': { cost: 60, days: 4 },
-                    'Ahmedabad': { cost: 60, days: 4 }
-                  };
-                  const shippingInfo = shippingZones[formData.state] || { cost: 80, days: 5 };
-                  const shippingCost = cartTotal > 999 ? 0 : shippingInfo.cost;
+                  const shippingCost = cartTotal >= shippingSettings.freeShippingThreshold ? 0 : shippingSettings.standardShippingCost;
                   
                   return shippingCost === 0 ? (
                     <span className="text-success">Free</span>
@@ -525,6 +542,12 @@ const Checkout = () => {
                   );
                 })()}
               </div>
+              {getCartTotal() < shippingSettings.freeShippingThreshold && (
+                <div className="alert alert-info small mb-2">
+                  <i className="fas fa-info-circle me-1"></i>
+                  Add ₹{(shippingSettings.freeShippingThreshold - getCartTotal()).toFixed(2)} more for FREE shipping!
+                </div>
+              )}
               <div className="d-flex justify-content-between mb-2">
                 <span>Tax (GST 18%)</span>
                 <span>₹{(() => {
@@ -572,18 +595,7 @@ const Checkout = () => {
                 <span>Total</span>
                 <span className="text-warning">₹{(() => {
                   const cartTotal = getCartTotal();
-                  const shippingZones = {
-                    'Delhi': { cost: 0, days: 1 },
-                    'Mumbai': { cost: 0, days: 2 },
-                    'Bangalore': { cost: 0, days: 2 },
-                    'Chennai': { cost: 40, days: 3 },
-                    'Kolkata': { cost: 40, days: 3 },
-                    'Hyderabad': { cost: 40, days: 3 },
-                    'Pune': { cost: 60, days: 4 },
-                    'Ahmedabad': { cost: 60, days: 4 }
-                  };
-                  const shippingInfo = shippingZones[formData.state] || { cost: 80, days: 5 };
-                  const shippingCost = cartTotal > 999 ? 0 : shippingInfo.cost;
+                  const shippingCost = cartTotal >= shippingSettings.freeShippingThreshold ? 0 : shippingSettings.standardShippingCost;
                   const taxRate = 0.18;
                   const taxableAmount = cartTotal - (discount || 0);
                   const taxAmount = taxableAmount * taxRate;
@@ -595,6 +607,62 @@ const Checkout = () => {
           </div>
         </div>
       </div>
+
+      {/* Recommended Products */}
+      {recommendedProducts.length > 0 && (
+        <div className="mt-5">
+          <h4 className="fw-bold mb-4">
+            <i className="fas fa-plus-circle text-warning me-2"></i>
+            Add More to Your Order
+          </h4>
+          <div className="row g-3">
+            {recommendedProducts.map((product) => {
+              const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+              return (
+                <div key={product._id || product.id} className="col-6 col-md-3">
+                  <div className="card h-100 border-0 shadow-sm">
+                    <div className="position-relative">
+                      <img 
+                        src={product.images?.[0] || product.image} 
+                        alt={product.name} 
+                        className="card-img-top" 
+                        style={{height: '150px', objectFit: 'cover'}} 
+                      />
+                      {discount > 0 && (
+                        <span className="position-absolute top-0 end-0 m-2 badge bg-danger">{discount}% OFF</span>
+                      )}
+                    </div>
+                    <div className="card-body p-2">
+                      <h6 className="card-title mb-2" style={{fontSize: '0.85rem', lineHeight: '1.3'}}>{product.name}</h6>
+                      <div className="d-flex align-items-center gap-1 mb-2">
+                        <span className="fw-bold text-warning" style={{fontSize: '0.9rem'}}>₹{product.price?.toLocaleString()}</span>
+                        {product.originalPrice && discount > 0 && (
+                          <small className="text-muted text-decoration-line-through" style={{fontSize: '0.7rem'}}>₹{product.originalPrice.toLocaleString()}</small>
+                        )}
+                      </div>
+                    </div>
+                    <div className="card-footer bg-transparent border-0 p-2">
+                      <button 
+                        className="btn btn-sm w-100"
+                        style={{backgroundColor: '#ffc107', color: '#000', border: 'none', fontSize: '0.7rem', padding: '0.4rem'}}
+                        onClick={() => {
+                          addToCart({ ...product, quantity: 1 });
+                          toast.success('Added to cart!');
+                        }}
+                        disabled={product.stock === 0}
+                      >
+                        <i className="fas fa-plus me-1"></i>
+                        {product.stock === 0 ? 'Out of Stock' : 'Add to Order'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <AlertModal show={alert.show} type={alert.type} message={alert.message} onClose={() => setAlert({ ...alert, show: false })} />
     </div>
   );
