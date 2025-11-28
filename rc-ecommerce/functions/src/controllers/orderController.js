@@ -280,15 +280,22 @@ const sendOrderEmail = async (orderData) => {
 </html>
     `;
 
+    const puppeteer = require('puppeteer');
+    const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
+    const page = await browser.newPage();
+    await page.setContent(invoiceHtml);
+    const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
+    await browser.close();
+
     await transporter.sendMail({
       from: '"Wing Hobbies" <noreply@winghobbies.com>',
       to: orderData.shipping.email,
       subject: `Order Confirmation #${orderData.orderId} - Wing Hobbies`,
       html: emailHtml,
       attachments: [{
-        filename: `Invoice_${orderData.orderId}.html`,
-        content: invoiceHtml,
-        contentType: 'text/html'
+        filename: `Invoice_${orderData.orderId}.pdf`,
+        content: pdfBuffer,
+        contentType: 'application/pdf'
       }]
     });
   } catch (err) {
@@ -322,11 +329,22 @@ const createOrder = async (req, res) => {
       await db.ref(`products/${item.product}/stock`).transaction(stock => (stock || 0) - item.quantity);
     }
     
-    const trackingNumber = `WH${Date.now()}${Math.floor(Math.random() * 10000)}`;
-    const ref = db.ref('orders').push();
+    const now = new Date();
+    const dateStr = now.getFullYear().toString().slice(-2) + 
+                    (now.getMonth() + 1).toString().padStart(2, '0') + 
+                    now.getDate().toString().padStart(2, '0');
+    
+    // Get today's order count for sequential numbering
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const todayOrders = await db.ref('orders')
+      .orderByChild('createdAt')
+      .startAt(todayStart)
+      .once('value');
+    const orderCount = (todayOrders.val() ? Object.keys(todayOrders.val()).length : 0) + 1;
+    const orderId = `WH${dateStr}${orderCount.toString().padStart(4, '0')}`;
     const orderData = {
       ...req.body,
-      orderId: trackingNumber,
+      orderId,
       userId: req.user.uid,
       status: 'pending',
       statusHistory: [{
@@ -334,14 +352,14 @@ const createOrder = async (req, res) => {
         timestamp: Date.now(),
         note: 'Order placed'
       }],
-      trackingNumber,
+      trackingNumber: orderId,
       estimatedDelivery: Date.now() + (7 * 24 * 60 * 60 * 1000),
       createdAt: Date.now()
     };
     
-    await ref.set(orderData);
+    await db.ref(`orders/${orderId}`).set(orderData);
     sendOrderEmail(orderData);
-    res.json({ success: true, data: { id: ref.key, ...orderData } });
+    res.json({ success: true, data: { id: orderId, ...orderData } });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
