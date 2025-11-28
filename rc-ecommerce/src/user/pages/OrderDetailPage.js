@@ -34,9 +34,10 @@ const OrderDetailPage = () => {
 
   const fetchOrder = async () => {
     try {
-      const response = await orderAPI.getOne(id);
-      if (response.data.success) {
-        setOrder(response.data.data);
+      const token = localStorage.getItem('token');
+      const response = await orderAPI.getById(id, token);
+      if (response.success) {
+        setOrder(response.data);
       }
     } catch (error) {
       console.error('Error fetching order:', error);

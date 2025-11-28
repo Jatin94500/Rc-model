@@ -12,7 +12,7 @@ export const generateInvoice = (order) => {
     <html>
     <head>
       <meta charset="UTF-8">
-      <title>Invoice - ${order.orderId}</title>
+      <title>Invoice - ${order.orderId || order.id || 'Order'}</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; background: #f5f5f5; }
@@ -58,7 +58,7 @@ export const generateInvoice = (order) => {
         <div class="info-section">
           <div class="info-box">
             <h3>Invoice Details</h3>
-            <p><strong>Invoice No:</strong> ${orderIdForDisplay}</p>
+            <p><strong>Invoice No:</strong> ${order.orderId || order.id || orderIdForDisplay}</p>
             <p><strong>Date:</strong> ${new Date(formattedOrder.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
             <p><strong>Payment Method:</strong> ${formattedOrder.payment?.method?.toUpperCase() || 'N/A'}</p>
             <p><strong>Status:</strong> ${formattedOrder.status?.toUpperCase() || ORDER_STATUS.PENDING.toUpperCase()}</p>

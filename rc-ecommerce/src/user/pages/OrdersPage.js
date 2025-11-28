@@ -35,17 +35,18 @@ const OrdersPage = () => {
 
   const fetchOrders = async () => {
     try {
-      console.log('Fetching orders...');
-      const response = await orderAPI.getAll();
-      console.log('Orders API response:', response.data);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setOrders([]);
+        setLoading(false);
+        return;
+      }
+      const response = await orderAPI.getUserOrders(token);
+      console.log('Orders API response:', response);
       
-      if (response.data.success) {
-        const ordersData = response.data.data || [];
-        console.log('Orders data:', ordersData);
-        console.log('Number of orders:', ordersData.length);
-        setOrders(ordersData);
+      if (response.success) {
+        setOrders(response.data || []);
       } else {
-        console.log('Orders API returned success: false');
         setOrders([]);
       }
     } catch (error) {

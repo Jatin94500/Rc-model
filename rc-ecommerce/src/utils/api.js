@@ -93,10 +93,11 @@ export const notificationsAPI = {
 
 export const orderAPI = {
   getAll: (params, token) => api.get('/orders', { params, headers: { Authorization: `Bearer ${token}` } }),
+  getUserOrders: (token) => api.get('/orders/my-orders', { headers: { Authorization: `Bearer ${token}` } }),
   getById: (id, token) => api.get(`/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
   create: (data, token) => api.post('/orders', data, { headers: { Authorization: `Bearer ${token}` } }),
   update: (id, data, token) => api.put(`/orders/${id}`, data, { headers: { Authorization: `Bearer ${token}` } }),
-  updateStatus: (id, status) => api.put(`/orders/${id}/status`, { status }),
+  updateStatus: (id, data, token) => api.put(`/orders/${id}/status`, data, { headers: { Authorization: `Bearer ${token}` } }),
   bulkUpdate: (data) => api.post('/orders/bulk-update', data),
   downloadInvoice: (id) => api.get(`/orders/${id}/invoice`),
   trackShipment: (id) => api.get(`/orders/${id}/track`)

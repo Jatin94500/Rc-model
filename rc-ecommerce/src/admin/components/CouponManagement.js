@@ -15,7 +15,8 @@ const CouponManagement = () => {
 
   const fetchCoupons = async () => {
     try {
-      const { data } = await couponAPI.getAllAdmin();
+      const token = localStorage.getItem('adminToken');
+      const { data } = await couponAPI.getAllAdmin(token);
       setCoupons(data.data || data);
     } catch (error) {
       console.error('Error:', error);
@@ -38,11 +39,12 @@ const CouponManagement = () => {
     };
 
     try {
+      const token = localStorage.getItem('adminToken');
       if (editCoupon) {
-        await couponAPI.update(editCoupon._id, formData);
+        await couponAPI.update(editCoupon._id, formData, token);
         setAlert({ show: true, type: 'success', message: 'Coupon updated!' });
       } else {
-        await couponAPI.create(formData);
+        await couponAPI.create(formData, token);
         setAlert({ show: true, type: 'success', message: 'Coupon created!' });
       }
       setShowModal(false);
@@ -56,7 +58,8 @@ const CouponManagement = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Delete this coupon?')) {
       try {
-        await couponAPI.delete(id);
+        const token = localStorage.getItem('adminToken');
+        await couponAPI.delete(id, token);
         setAlert({ show: true, type: 'success', message: 'Coupon deleted!' });
         fetchCoupons();
       } catch (error) {

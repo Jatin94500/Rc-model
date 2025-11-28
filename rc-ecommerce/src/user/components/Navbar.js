@@ -81,7 +81,7 @@ const Navbar = () => {
             
             <NotificationBell />
             
-            <Link to="/cart" className="btn btn-outline-warning position-relative me-2">
+            <Link to="/cart" className="btn btn-warning text-dark fw-bold position-relative me-2">
               <i className="fas fa-shopping-cart"></i>
               <span className="d-none d-md-inline ms-1">Cart</span>
               {itemCount > 0 && (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import adminAPI from '../../utils/adminAPI';
+import { inventoryAPI } from '../../utils/api';
 import AlertModal from '../../user/components/AlertModal';
 
 const InventoryManagement = () => {
@@ -22,12 +22,13 @@ const InventoryManagement = () => {
   const fetchInventory = async () => {
     try {
       setLoading(true);
-      const response = await adminAPI.inventory.getAll(filters);
-      if (response.data.success) {
-        setInventory(response.data.data.inventory || []);
+      const adminToken = localStorage.getItem('adminToken');
+      const response = await inventoryAPI.getAll(filters, adminToken);
+      if (response.success) {
+        setInventory(response.data || []);
       }
     } catch (error) {
-      setAlert({ show: true, type: 'error', message: error.message });
+      setAlert({ show: true, type: 'error', message: error.message || 'Failed to fetch inventory' });
     } finally {
       setLoading(false);
     }
@@ -35,22 +36,24 @@ const InventoryManagement = () => {
 
   const handleStockUpdate = async (productId, newQuantity, reason) => {
     try {
-      await adminAPI.inventory.updateStock(productId, newQuantity, reason);
+      const adminToken = localStorage.getItem('adminToken');
+      await inventoryAPI.updateStock(productId, newQuantity, reason, adminToken);
       setAlert({ show: true, type: 'success', message: 'Stock updated successfully!' });
       fetchInventory();
       setShowUpdateModal(false);
     } catch (error) {
-      setAlert({ show: true, type: 'error', message: error.message });
+      setAlert({ show: true, type: 'error', message: error.message || 'Failed to update stock' });
     }
   };
 
   const handleBulkUpdate = async (updates) => {
     try {
-      await adminAPI.inventory.bulkUpdate(updates);
+      const adminToken = localStorage.getItem('adminToken');
+      await inventoryAPI.bulkUpdate(updates, adminToken);
       setAlert({ show: true, type: 'success', message: 'Bulk update completed!' });
       fetchInventory();
     } catch (error) {
-      setAlert({ show: true, type: 'error', message: error.message });
+      setAlert({ show: true, type: 'error', message: error.message || 'Failed to bulk update' });
     }
   };
 

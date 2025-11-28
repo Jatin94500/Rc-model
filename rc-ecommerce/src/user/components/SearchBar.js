@@ -80,7 +80,7 @@ const SearchBar = () => {
             style={{ width: '300px' }}
             autoComplete="off"
           />
-          <button className="btn btn-warning" type="submit">
+          <button className="btn btn-warning text-dark fw-bold" type="submit">
             <i className="fas fa-search"></i>
           </button>
         </div>

@@ -1242,6 +1242,7 @@ footer a:hover {
 /* ===== NAVBAR DROPDOWN FIX ===== */
 .navbar .dropdown-menu {
   display: none;
+  z-index: 1040;
 }
 
 .navbar .dropdown:hover .dropdown-menu,
@@ -1257,6 +1258,41 @@ footer a:hover {
 .navbar-toggler:focus {
   box-shadow: none;
   outline: none;
+}
+
+/* ===== Z-INDEX HIERARCHY ===== */
+.navbar {
+  z-index: 1030 !important;
+}
+
+.sticky-top {
+  z-index: 1020 !important;
+}
+
+.card,
+.product-card,
+.filter-sidebar {
+  z-index: 1 !important;
+  position: relative;
+}
+
+.modal {
+  z-index: 1050 !important;
+}
+
+.modal-backdrop {
+  z-index: 1040 !important;
+}
+
+.dropdown-menu {
+  z-index: 1040 !important;
+}
+
+/* Fix for overlapping content */
+.container,
+.container-fluid {
+  position: relative;
+  z-index: 1;
 }
 
 /* ===== NAVBAR MOBILE FIX ===== */
@@ -1279,6 +1315,7 @@ footer a:hover {
 .timeline {
   position: relative;
   padding-left: 40px;
+  z-index: 1;
 }
 
 .timeline::before {
@@ -1289,11 +1326,13 @@ footer a:hover {
   bottom: 0;
   width: 2px;
   background: #e0e0e0;
+  z-index: 0;
 }
 
 .timeline-item {
   position: relative;
   padding-bottom: 30px;
+  z-index: 1;
 }
 
 .timeline-item:last-child {
@@ -1309,6 +1348,7 @@ footer a:hover {
   border-radius: 50%;
   border: 3px solid #fff;
   box-shadow: 0 0 0 2px #e0e0e0;
+  z-index: 2;
 }
 
 .timeline-item.active .timeline-marker {

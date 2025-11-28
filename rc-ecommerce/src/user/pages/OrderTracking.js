@@ -25,9 +25,10 @@ const OrderTracking = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { data } = await orderAPI.getOne(orderId);
-      if (data.success) {
-        setOrder(data.data);
+      const token = localStorage.getItem('token');
+      const response = await orderAPI.getById(orderId, token);
+      if (response.success) {
+        setOrder(response.data);
       } else {
         setAlert({ show: true, type: 'error', message: 'Order not found' });
         setOrder(null);

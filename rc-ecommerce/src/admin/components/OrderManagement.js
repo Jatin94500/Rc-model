@@ -17,12 +17,14 @@ const OrderManagement = () => {
 
   const fetchOrders = async () => {
     try {
-      if (!token) {
+      const adminToken = localStorage.getItem('adminToken');
+      if (!adminToken) {
         setAlert({ show: true, type: 'error', message: 'Please login to view orders' });
         setLoading(false);
         return;
       }
-      const response = await orderAPI.getAll({}, token);
+      const response = await orderAPI.getAll({}, adminToken);
+      console.log('Orders data:', response.data);
       setOrders(response.data || []);
     } catch (error) {
       console.error('Error fetching orders:', error);
@@ -34,9 +36,10 @@ const OrderManagement = () => {
 
   const handleStatusUpdate = async (order, newStatus) => {
     try {
+      const adminToken = localStorage.getItem('adminToken');
       const orderId = order.id || order._id;
       const note = `Status updated to ${newStatus.replace('_', ' ')}`;
-      await orderAPI.updateStatus(orderId, { status: newStatus, note }, token);
+      await orderAPI.updateStatus(orderId, { status: newStatus, note }, adminToken);
       setAlert({ show: true, type: 'success', message: 'Order status updated!' });
       fetchOrders();
     } catch (error) {
@@ -123,11 +126,11 @@ const OrderManagement = () => {
                 ) : (
                   filteredOrders.map((order) => (
                     <tr key={order.id || order._id}>
-                      <td className="fw-bold">#{order.id?.slice(-6) || order._id?.slice(-6)}</td>
-                      <td>{order.userName || 'Unknown'}</td>
-                      <td>{order.userEmail || 'No email'}</td>
+                      <td className="fw-bold">#{order.orderId || order.id?.slice(-6) || order._id?.slice(-6)}</td>
+                      <td>{order.shipping?.name || order.userName || 'Unknown'}</td>
+                      <td>{order.shipping?.email || order.userEmail || 'No email'}</td>
                       <td>{new Date(order.createdAt).toLocaleDateString()}</td>
-                      <td className="fw-bold text-success">₹{(order.total || 0).toLocaleString()}</td>
+                      <td className="fw-bold text-success">₹{(order.summary?.total || order.total || 0).toLocaleString()}</td>
                       <td>
                         <select 
                           className={`form-select form-select-sm bg-${getStatusBadge(order.status)} text-white`}

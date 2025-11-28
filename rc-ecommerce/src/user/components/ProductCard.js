@@ -149,11 +149,17 @@ const ProductCard = ({ product, onQuickView }) => {
       <div className="card-footer bg-transparent border-0">
         <div className="d-flex gap-2 mb-2">
           <button 
-            className="btn btn-warning flex-grow-1 fw-bold"
+            className="btn btn-warning text-dark flex-grow-1 fw-bold d-flex align-items-center justify-content-center gap-2"
             onClick={handleAddToCart}
             disabled={loading || product.stock === 0}
           >
-            {loading ? 'Adding...' : product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+            {loading ? (
+              <><span className="spinner-border spinner-border-sm" role="status"></span> Adding...</>
+            ) : product.stock === 0 ? (
+              'Out of Stock'
+            ) : (
+              <><i className="fas fa-shopping-cart"></i> Add to Cart</>
+            )}
           </button>
           {user && (
             <button 
@@ -165,7 +171,7 @@ const ProductCard = ({ product, onQuickView }) => {
               {wishlistLoading ? (
                 <span className="spinner-border spinner-border-sm" role="status"></span>
               ) : (
-                <i className={`fas fa-heart${isInWishlist ? '' : '-o'}`}></i>
+                <i className={`${isInWishlist ? 'fas' : 'far'} fa-heart`}></i>
               )}
             </button>
           )}
