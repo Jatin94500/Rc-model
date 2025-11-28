@@ -81,11 +81,11 @@ const Navbar = () => {
             
             <NotificationBell />
             
-            <Link to="/cart" className="btn btn-warning text-dark fw-bold position-relative me-2">
+            <Link to="/cart" className="btn position-relative me-2" style={{backgroundColor: '#ffc107', color: '#000', border: 'none'}}>
               <i className="fas fa-shopping-cart"></i>
               <span className="d-none d-md-inline ms-1">Cart</span>
               {itemCount > 0 && (
-                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{fontSize: '0.65rem', padding: '0.25em 0.5em'}}>
                   {itemCount}
                 </span>
               )}
