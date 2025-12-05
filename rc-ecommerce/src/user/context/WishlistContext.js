@@ -1,6 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { wishlistAPI } from '../../utils/api';
-import { toast } from '../../utils/toast';
+import toast from '../../utils/toast';
 import { useAuth } from './AuthContext';
 
 const WishlistContext = createContext();

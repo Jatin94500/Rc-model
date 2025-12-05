@@ -109,9 +109,9 @@ const ProductCard = ({ product, onQuickView }) => {
   const displayPrice = product.price || 0;
   const displayOriginalPrice = product.originalPrice || 0;
   const hasDiscount = displayOriginalPrice > displayPrice;
-  const discountPercent = hasDiscount 
+  const discountPercent = product.discount || (hasDiscount 
     ? Math.round(((displayOriginalPrice - displayPrice) / displayOriginalPrice) * 100)
-    : 0;
+    : 0);
 
   return (
     <div className="card h-100 border-0 shadow-sm position-relative">
@@ -125,6 +125,9 @@ const ProductCard = ({ product, onQuickView }) => {
           src={product.image || product.images?.[0] || '/assets/no-image.svg'} 
           className="card-img-top" 
           alt={product.name || 'Product'} 
+          width="200"
+          height="200"
+          loading="lazy"
           style={{height: '200px', objectFit: 'cover'}} 
           onError={(e) => { e.target.src = '/assets/no-image.svg'; }}
         />
@@ -137,10 +140,20 @@ const ProductCard = ({ product, onQuickView }) => {
           <span className="badge bg-warning text-dark me-1" style={{fontSize: '0.7rem'}}>{product.rating || 4.5} ★</span>
           <small className="text-muted" style={{fontSize: '0.7rem'}}>({product.reviews || product.numReviews || 0})</small>
         </div>
-        <div className="d-flex align-items-center gap-1 mb-1">
-          <span className="fw-bold text-warning" style={{fontSize: '1rem'}}>₹{displayPrice.toLocaleString()}</span>
-          {hasDiscount && (
-            <span className="text-muted text-decoration-line-through" style={{fontSize: '0.75rem'}}>₹{displayOriginalPrice.toLocaleString()}</span>
+        <div className="mb-1">
+          {hasDiscount ? (
+            <>
+              <div className="text-muted text-decoration-line-through" style={{fontSize: '0.75rem'}}>
+                ₹{displayOriginalPrice.toLocaleString()}
+              </div>
+              <div className="fw-bold text-success" style={{fontSize: '1.1rem'}}>
+                ₹{displayPrice.toLocaleString()}
+              </div>
+            </>
+          ) : (
+            <div className="fw-bold text-dark" style={{fontSize: '1.1rem'}}>
+              ₹{displayPrice.toLocaleString()}
+            </div>
           )}
         </div>
         {product.stock <= 5 && product.stock > 0 && (

@@ -12,7 +12,8 @@ import SkeletonCard from '../components/SkeletonCard';
 import SEO from '../components/SEO';
 import NotificationPrompt from '../components/NotificationPrompt';
 import SearchBar from '../components/SearchBar';
-import MobileHome from './MobileHome';
+import MobileLayout from '../../mobile/layouts/MobileLayout';
+import MobileHomePage from '../../mobile/pages/MobileHomePage';
 
 const Home = () => {
   const { addToCart } = useCart();
@@ -113,15 +114,15 @@ const Home = () => {
 
   if (isMobile) {
     return (
-      <>
+      <MobileLayout>
         <NotificationPrompt />
         <SEO 
           title="Home"
           description="Shop premium RC planes, helicopters, drones, and cars. Best quality RC models with fast shipping across India."
           keywords="RC planes, RC helicopters, drones, RC cars, hobby store"
         />
-        <MobileHome />
-      </>
+        <MobileHomePage />
+      </MobileLayout>
     );
   }
 

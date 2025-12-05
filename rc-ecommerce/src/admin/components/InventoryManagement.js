@@ -23,9 +23,19 @@ const InventoryManagement = () => {
     try {
       setLoading(true);
       const adminToken = localStorage.getItem('adminToken');
-      const response = await inventoryAPI.getAll(filters, adminToken);
-      if (response.success) {
-        setInventory(response.data || []);
+      const params = new URLSearchParams();
+      if (filters.search) params.append('search', filters.search);
+      if (filters.lowStock) params.append('lowStock', 'true');
+      
+      const response = await fetch(`${process.env.REACT_APP_API_BASE_URL}/inventory?${params}`, {
+        headers: { 'Authorization': `Bearer ${adminToken}` }
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        setInventory(data.data || []);
+      } else {
+        setAlert({ show: true, type: 'error', message: data.message || 'Failed to fetch inventory' });
       }
     } catch (error) {
       setAlert({ show: true, type: 'error', message: error.message || 'Failed to fetch inventory' });
@@ -37,10 +47,23 @@ const InventoryManagement = () => {
   const handleStockUpdate = async (productId, newQuantity, reason) => {
     try {
       const adminToken = localStorage.getItem('adminToken');
-      await inventoryAPI.updateStock(productId, newQuantity, reason, adminToken);
-      setAlert({ show: true, type: 'success', message: 'Stock updated successfully!' });
-      fetchInventory();
-      setShowUpdateModal(false);
+      const response = await fetch(`${process.env.REACT_APP_API_BASE_URL}/inventory/${productId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`
+        },
+        body: JSON.stringify({ quantity: newQuantity, reason })
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        setAlert({ show: true, type: 'success', message: 'Stock updated successfully!' });
+        fetchInventory();
+        setShowUpdateModal(false);
+      } else {
+        setAlert({ show: true, type: 'error', message: data.message || 'Failed to update stock' });
+      }
     } catch (error) {
       setAlert({ show: true, type: 'error', message: error.message || 'Failed to update stock' });
     }

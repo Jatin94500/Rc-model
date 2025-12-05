@@ -112,9 +112,11 @@ export const generateInvoice = (order) => {
         </div>
         <div class="notes">
           <h4>Payment Information</h4>
-          <p>Payment Method: <strong>${formattedOrder.payment?.method === 'cod' ? 'Cash on Delivery (COD)' : formattedOrder.payment?.method?.toUpperCase() || 'N/A'}</strong></p>
+          <p>Payment Method: <strong>${formattedOrder.payment?.method === 'cod' ? 'Cash on Delivery (COD)' : 'Razorpay (Online Payment)'}</strong></p>
+          ${formattedOrder.payment?.razorpayOrderId ? `<p>Razorpay Order ID: <strong>${formattedOrder.payment.razorpayOrderId}</strong></p>` : ''}
+          ${formattedOrder.payment?.razorpayPaymentId ? `<p>Razorpay Payment ID: <strong>${formattedOrder.payment.razorpayPaymentId}</strong></p>` : ''}
           ${formattedOrder.payment?.transactionId ? `<p>Transaction ID: <strong>${formattedOrder.payment.transactionId}</strong></p>` : ''}
-          ${formattedOrder.payment?.status ? `<p>Payment Status: <strong>${formattedOrder.payment.status.toUpperCase()}</strong></p>` : ''}
+          <p>Payment Status: <strong>${formattedOrder.payment?.razorpayPaymentId ? 'PAID' : (formattedOrder.payment?.status?.toUpperCase() || 'PENDING')}</strong></p>
         </div>
         ${formattedOrder.fulfillment?.trackingNumber ? `<div class="notes"><h4>Shipping Information</h4><p>Tracking Number: <strong>${formattedOrder.fulfillment.trackingNumber}</strong></p>${formattedOrder.shipping?.estimatedDelivery ? `<p>Estimated Delivery: <strong>${new Date(formattedOrder.shipping.estimatedDelivery).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</strong></p>` : ''}</div>` : ''}
         <div class="notes">
@@ -125,7 +127,7 @@ export const generateInvoice = (order) => {
         </div>
         <div class="footer">
           <p><strong>Wing Hobbies</strong> | RC Models & Accessories</p>
-          <p>Email: support@winghobbies.com | Phone: +91-XXXXXXXXXX</p>
+          <p>Email: winghobbies.lko@gmail.com | Phone: +91-XXXXXXXXXX</p>
           <p style="margin-top: 10px;">Thank you for your business!</p>
           <p style="margin-top: 15px; font-size: 11px;">This is a computer-generated invoice and does not require a signature.</p>
         </div>

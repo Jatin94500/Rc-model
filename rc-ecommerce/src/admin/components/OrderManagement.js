@@ -111,32 +111,46 @@ const OrderManagement = () => {
                 <tr>
                   <th>Order ID</th>
                   <th>Customer</th>
-                  <th>Email</th>
-                  <th>Date</th>
+                  <th>Items</th>
                   <th>Total</th>
+                  <th>Payment</th>
+                  <th>Date</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan="7" className="text-center py-4">Loading orders...</td></tr>
+                  <tr><td colSpan="8" className="text-center py-4">Loading orders...</td></tr>
                 ) : filteredOrders.length === 0 ? (
-                  <tr><td colSpan="7" className="text-center py-4">No orders found</td></tr>
+                  <tr><td colSpan="8" className="text-center py-4">No orders found</td></tr>
                 ) : (
                   filteredOrders.map((order) => (
                     <tr key={order.id || order._id}>
                       <td className="fw-bold">#{order.orderId || order.id?.slice(-6) || order._id?.slice(-6)}</td>
-                      <td>{order.shipping?.name || order.userName || 'Unknown'}</td>
-                      <td>{order.shipping?.email || order.userEmail || 'No email'}</td>
-                      <td>{new Date(order.createdAt).toLocaleDateString()}</td>
+                      <td>
+                        <div>{order.shipping?.name || order.userName || 'Unknown'}</div>
+                        <small className="text-muted">{order.shipping?.email || order.userEmail || 'No email'}</small>
+                      </td>
+                      <td>{order.items?.length || 0} items</td>
                       <td className="fw-bold text-success">₹{(order.summary?.total || order.total || 0).toLocaleString()}</td>
+                      <td>
+                        <div>
+                          <span className={`badge bg-${order.payment?.razorpayPaymentId ? 'success' : (order.payment?.method === 'cod' ? 'warning' : 'secondary')}`}>
+                            {order.payment?.method === 'cod' ? 'COD' : (order.payment?.razorpayPaymentId ? 'PAID' : 'PENDING')}
+                          </span>
+                          {order.payment?.razorpayPaymentId && (
+                            <div><small className="text-muted" style={{fontSize: '10px'}}>{order.payment.razorpayPaymentId.slice(-8)}</small></div>
+                          )}
+                        </div>
+                      </td>
+                      <td>{new Date(order.createdAt).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'})}</td>
                       <td>
                         <select 
                           className={`form-select form-select-sm bg-${getStatusBadge(order.status)} text-white`}
                           value={order.status || 'pending'}
                           onChange={(e) => handleStatusUpdate(order, e.target.value)}
-                          style={{ width: 'auto', border: 'none' }}
+                          style={{ width: 'auto', border: 'none', fontSize: '12px' }}
                         >
                           <option value="pending">Pending</option>
                           <option value="confirmed">Confirmed</option>

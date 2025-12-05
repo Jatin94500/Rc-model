@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { categoryAPI } from '../../utils/api';
+import { getDatabase, ref, onValue, set, remove } from 'firebase/database';
 import AlertModal from '../../user/components/AlertModal';
 
 const CategoryManagement = () => {
@@ -10,23 +10,17 @@ const CategoryManagement = () => {
   const [saving, setSaving] = useState(false);
   const [alert, setAlert] = useState({ show: false, type: 'success', message: '' });
   const [formData, setFormData] = useState({ name: '', icon: '', description: '', enabled: 'true' });
-  const { token } = localStorage.getItem('token');
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
-    try {
-      const response = await categoryAPI.getAll();
-      setCategories(response.data || []);
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-      setAlert({ show: true, type: 'error', message: 'Failed to fetch categories' });
-    } finally {
+    const db = getDatabase();
+    const categoriesRef = ref(db, 'categories');
+    
+    onValue(categoriesRef, (snapshot) => {
+      const data = snapshot.val() || {};
+      setCategories(Object.keys(data).map(id => ({ id, ...data[id] })).sort((a, b) => (a.order || 0) - (b.order || 0)));
       setLoading(false);
-    }
-  };
+    });
+  }, []);
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
@@ -41,17 +35,24 @@ const CategoryManagement = () => {
 
     setSaving(true);
     try {
-      if (editCategory) {
-        await categoryAPI.update(editCategory.id || editCategory._id, formData);
-        setAlert({ show: true, type: 'success', message: 'Category updated!' });
-      } else {
-        await categoryAPI.create(formData);
-        setAlert({ show: true, type: 'success', message: 'Category created!' });
-      }
+      const db = getDatabase();
+      const categoryId = editCategory ? editCategory.id : `cat_${Date.now()}`;
+      const slug = formData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      
+      await set(ref(db, `categories/${categoryId}`), {
+        name: formData.name,
+        slug,
+        icon: formData.icon || 'fas fa-tag',
+        description: formData.description || '',
+        enabled: formData.enabled === 'true',
+        order: editCategory?.order || categories.length,
+        updatedAt: Date.now()
+      });
+      
+      setAlert({ show: true, type: 'success', message: editCategory ? 'Category updated!' : 'Category created!' });
       setShowModal(false);
       setEditCategory(null);
       setFormData({ name: '', icon: '', description: '', enabled: 'true' });
-      fetchCategories();
     } catch (error) {
       setAlert({ show: true, type: 'error', message: 'Failed to save category' });
     } finally {
@@ -73,9 +74,9 @@ const CategoryManagement = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Delete this category?')) {
       try {
-        await categoryAPI.delete(id);
+        const db = getDatabase();
+        await remove(ref(db, `categories/${id}`));
         setAlert({ show: true, type: 'success', message: 'Category deleted!' });
-        fetchCategories();
       } catch (error) {
         setAlert({ show: true, type: 'error', message: 'Failed to delete category' });
       }

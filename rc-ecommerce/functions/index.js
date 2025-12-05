@@ -1,4 +1,4 @@
-const { onRequest } = require('firebase-functions/v2/https');
+const functions = require('firebase-functions');
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -30,10 +30,20 @@ const homepageRoutes = require('./src/routes/homepage');
 const paymentMethodRoutes = require('./src/routes/paymentMethods');
 const searchRoutes = require('./src/routes/search');
 const realtimeRoutes = require('./src/routes/realtime');
+const offerRoutes = require('./src/routes/offers');
+const deliveryRoutes = require('./src/routes/delivery');
+const salesFeaturesRoutes = require('./src/routes/salesFeatures');
+const contactRoutes = require('./src/routes/contact');
 
 const app = express();
 
-app.use(cors({ origin: true }));
+app.use(cors({ 
+  origin: true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+app.options('*', cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(verifyToken);
@@ -76,6 +86,10 @@ app.use('/homepage', homepageRoutes);
 app.use('/payment-methods', paymentMethodRoutes);
 app.use('/search', searchRoutes);
 app.use('/realtime', realtimeRoutes);
+app.use('/offers', offerRoutes);
+app.use('/delivery', deliveryRoutes);
+app.use('/sales-features', salesFeaturesRoutes);
+app.use('/contact', contactRoutes);
 
 app.all('*', (req, res) => {
   res.status(404).json({ success: false, message: 'Route not found' });
@@ -83,7 +97,4 @@ app.all('*', (req, res) => {
 
 app.use(errorHandler);
 
-exports.winghobbiesapi = onRequest({ 
-  cors: { origin: true, methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'] },
-  maxInstances: 10
-}, app);
+exports.winghobbiesapi = functions.https.onRequest(app);

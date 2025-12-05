@@ -5,9 +5,34 @@ const router = express.Router();
 
 router.get('/', requireAdmin, async (req, res) => {
   try {
+    const { search, lowStock } = req.query;
     const snapshot = await db.ref('products').once('value');
     const data = snapshot.val() || {};
-    const inventory = Object.keys(data).map(id => ({ id, ...data[id] }));
+    
+    let inventory = Object.keys(data).map(id => ({
+      _id: id,
+      product: id,
+      productInfo: {
+        name: data[id].name,
+        images: data[id].images || [data[id].image],
+        category: data[id].category
+      },
+      quantity: data[id].stock || 0,
+      reservedQuantity: 0,
+      reorderLevel: 10,
+      location: 'Main Warehouse'
+    }));
+    
+    if (search) {
+      inventory = inventory.filter(item => 
+        item.productInfo.name.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+    
+    if (lowStock === 'true') {
+      inventory = inventory.filter(item => item.quantity <= item.reorderLevel);
+    }
+    
     res.json({ success: true, data: inventory });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Error fetching inventory' });

@@ -20,6 +20,10 @@ import TodaysDeals from './components/TodaysDeals';
 import FeaturedProducts from './components/FeaturedProducts';
 import InventoryManagement from './components/InventoryManagement';
 import ExportData from './components/ExportData';
+import OfferManagement from './components/OfferManagement';
+import SalesFeaturesControl from './components/SalesFeaturesControl';
+import HomePageBanners from './components/HomePageBanners';
+import OfferBannerManagement from './components/OfferBannerManagement';
 import AdminSidebar from './components/Sidebar';
 import AdminNavbar from './components/AdminNavbar';
 import './admin-navbar.css';
@@ -115,19 +119,13 @@ const AdminLayout = () => {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="homepage" element={<HomePageDesigner />} />
             <Route path="products" element={<ProductManagement />} />
-            <Route path="todays-deals" element={<TodaysDeals />} />
-            <Route path="featured" element={<FeaturedProducts />} />
-            <Route path="orders" element={<OrderManagement />} />
             <Route path="categories" element={<CategoryManagement />} />
-            <Route path="banners" element={<BannerManagement />} />
+            <Route path="orders" element={<OrderManagement />} />
+            <Route path="offer-banners" element={<OfferBannerManagement />} />
             <Route path="coupons" element={<CouponManagement />} />
-            <Route path="payment-methods" element={<PaymentMethodManagement />} />
             <Route path="reviews" element={<ReviewManagement />} />
-            <Route path="analytics" element={<Analytics />} />
-            <Route path="inventory" element={<InventoryManagement />} />
             <Route path="users" element={<UserManagement />} />
-            <Route path="notifications" element={<NotificationManager />} />
-            <Route path="export" element={<ExportData />} />
+            <Route path="analytics" element={<Analytics />} />
             <Route path="settings" element={<Settings />} />
           </Routes>
         </div>

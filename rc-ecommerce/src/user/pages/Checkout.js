@@ -134,7 +134,7 @@ const Checkout = () => {
               orderData.payment.status = 'paid';
               const orderResponse = await orderAPI.create(orderData, token);
               if (orderResponse.data.success) {
-                await clearCart();
+                await clearCart(true);
                 navigate('/orders');
               }
             }
@@ -252,7 +252,7 @@ const Checkout = () => {
           const response = await orderAPI.create(orderData, token);
           if (response.success) {
             setAlert({ show: true, type: 'success', message: 'Order placed successfully!' });
-            await clearCart();
+            await clearCart(true);
             setTimeout(() => navigate('/orders'), 2000);
           }
         }

@@ -33,44 +33,8 @@ const Navbar = () => {
             <li className="nav-item">
               <Link className="nav-link fw-semibold" to="/">Home</Link>
             </li>
-            <li className="nav-item dropdown">
-              <a className="nav-link dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
-                Airplanes
-              </a>
-              <ul className="dropdown-menu">
-                <li><Link className="dropdown-item" to="/category/airplanes/electric">Electric</Link></li>
-                <li><Link className="dropdown-item" to="/category/airplanes/nitro-gas">Nitro / Gas</Link></li>
-                <li><Link className="dropdown-item" to="/category/airplanes/turbine">Turbine</Link></li>
-                <li><Link className="dropdown-item" to="/category/airplanes/accessories">Accessories</Link></li>
-                <li><Link className="dropdown-item" to="/category/airplanes/propellers">Propellers</Link></li>
-              </ul>
-            </li>
             <li className="nav-item">
-              <Link className="nav-link fw-semibold" to="/category/helicopters">Heli/Drones</Link>
-            </li>
-            <li className="nav-item">
-              <Link className="nav-link fw-semibold" to="/category/boats">Boats</Link>
-            </li>
-            <li className="nav-item dropdown">
-              <a className="nav-link dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
-                More
-              </a>
-              <ul className="dropdown-menu">
-                <li><Link className="dropdown-item" to="/category/engines">Engines</Link></li>
-                <li><Link className="dropdown-item" to="/category/motors-escs">Motors/ESCs/Acc.</Link></li>
-                <li><Link className="dropdown-item" to="/category/batteries-chargers">Batteries/Chargers</Link></li>
-                <li><Link className="dropdown-item" to="/category/radios-servos">Radios/Servos</Link></li>
-                <li><Link className="dropdown-item" to="/category/accessories-materials">Accessories/Materials</Link></li>
-                <li><Link className="dropdown-item" to="/category/connectors-wires">Connectors & Wires</Link></li>
-                <li><Link className="dropdown-item" to="/category/propellers">Propellers</Link></li>
-                <li><hr className="dropdown-divider" /></li>
-                <li><Link className="dropdown-item" to="/specials">⭐ Specials</Link></li>
-                <li><Link className="dropdown-item" to="/new-products">🆕 New Products</Link></li>
-                <li><Link className="dropdown-item" to="/featured">🏆 Featured</Link></li>
-              </ul>
-            </li>
-            <li className="nav-item">
-              <Link className="nav-link fw-semibold" to="/products">All Products</Link>
+              <Link className="nav-link fw-semibold" to="/products">Products</Link>
             </li>
           </ul>
           

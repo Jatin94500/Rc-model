@@ -36,9 +36,10 @@ const Footer = () => {
             <h6 className="fw-bold mb-3 text-warning">Support</h6>
             <ul className="list-unstyled">
               <li><Link to="/faq" className="text-light text-decoration-none">FAQs</Link></li>
-              <li><Link to="/shipping" className="text-light text-decoration-none">Shipping Policy</Link></li>
+              <li><a href="https://merchant.razorpay.com/policy/RVRBWJw6KZ4NgJ/shipping" target="_blank" rel="noopener noreferrer" className="text-light text-decoration-none">Shipping Policy</a></li>
+              <li><a href="https://merchant.razorpay.com/policy/RVRBWJw6KZ4NgJ/refund" target="_blank" rel="noopener noreferrer" className="text-light text-decoration-none">Cancellation &amp; Refunds</a></li>
               <li><Link to="/compare" className="text-light text-decoration-none">Compare Products</Link></li>
-              <li><Link to="/contact" className="text-light text-decoration-none">Contact Us</Link></li>
+              <li><a href="https://merchant.razorpay.com/policy/RVRBWJw6KZ4NgJ/contact_us" target="_blank" rel="noopener noreferrer" className="text-light text-decoration-none">Contact Us</a></li>
             </ul>
           </div>
           
@@ -88,8 +89,8 @@ const Footer = () => {
           </div>
           <div className="col-md-6 text-md-end">
             <div className="d-flex justify-content-md-end gap-3">
-              <a href="#" className="text-light text-decoration-none">Privacy Policy</a>
-              <a href="#" className="text-light text-decoration-none">Terms of Service</a>
+              <a href="https://merchant.razorpay.com/policy/RVRBWJw6KZ4NgJ/privacy" target="_blank" rel="noopener noreferrer" className="text-light text-decoration-none">Privacy Policy</a>
+              <a href="https://merchant.razorpay.com/policy/RVRBWJw6KZ4NgJ/terms" target="_blank" rel="noopener noreferrer" className="text-light text-decoration-none">Terms &amp; Conditions</a>
             </div>
           </div>
         </div>

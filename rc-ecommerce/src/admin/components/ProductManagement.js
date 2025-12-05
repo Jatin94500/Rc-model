@@ -38,6 +38,8 @@ const ProductManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState(initialFormState);
   const fileInputRef = useRef(null);
+  const bulkFileInputRef = useRef(null);
+  const [bulkUploading, setBulkUploading] = useState(false);
   const { token } = useAdminAuth();
 
   useEffect(() => {
@@ -139,6 +141,81 @@ const ProductManagement = () => {
     }
   };
 
+  const handleBulkUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setBulkUploading(true);
+    try {
+      const text = await file.text();
+      let products = [];
+
+      if (file.name.endsWith('.json')) {
+        products = JSON.parse(text);
+      } else if (file.name.endsWith('.csv')) {
+        const lines = text.split('\n').filter(l => l.trim());
+        const headers = lines[0].split(',').map(h => h.trim());
+        
+        for (let i = 1; i < lines.length; i++) {
+          const values = lines[i].split(',').map(v => v.trim());
+          const product = {};
+          headers.forEach((header, index) => {
+            product[header] = values[index];
+          });
+          products.push(product);
+        }
+      }
+
+      let successCount = 0;
+      for (const product of products) {
+        try {
+          const payload = {
+            name: product.name,
+            category: (product.category || 'planes').toLowerCase(),
+            price: parseFloat(product.price) || 0,
+            originalPrice: parseFloat(product.originalPrice) || parseFloat(product.price) || 0,
+            discount: parseFloat(product.discount) || 0,
+            stock: parseInt(product.stock) || 0,
+            description: product.description || '',
+            image: product.image || '',
+            images: product.images ? (Array.isArray(product.images) ? product.images : [product.images]) : [],
+            inStock: product.inStock === 'true' || product.inStock === true || parseInt(product.stock) > 0,
+            featured: product.featured === 'true' || product.featured === true,
+            trending: product.trending === 'true' || product.trending === true,
+            highlights: product.highlights ? (Array.isArray(product.highlights) ? product.highlights : product.highlights.split('|')) : [],
+            whatsInBox: product.whatsInBox ? (Array.isArray(product.whatsInBox) ? product.whatsInBox : product.whatsInBox.split('|')) : [],
+            services: product.services ? (Array.isArray(product.services) ? product.services : product.services.split('|')) : [],
+            warranty: {
+              period: product.warrantyPeriod || '1 Year',
+              covered: product.warrantyCovered || 'Manufacturing Defects',
+              notCovered: product.warrantyNotCovered || 'Physical Damage'
+            },
+            videoUrl: product.videoUrl || '',
+            seller: {
+              name: product.sellerName || 'Wing Hobbies Official',
+              rating: 4.5,
+              yearsInBusiness: 5
+            }
+          };
+
+          await productAPI.create(payload, token);
+          successCount++;
+        } catch (err) {
+          console.error(`Failed to add product: ${product.name}`, err);
+        }
+      }
+
+      toast.success(`Successfully added ${successCount} out of ${products.length} products!`);
+      await fetchProducts();
+    } catch (error) {
+      console.error('Bulk upload error:', error);
+      toast.error('Failed to process file. Check format.');
+    } finally {
+      setBulkUploading(false);
+      if (bulkFileInputRef.current) bulkFileInputRef.current.value = '';
+    }
+  };
+
   const handleSave = async () => {
     if (!token) {
       toast.error('Please login as admin first');
@@ -212,6 +289,18 @@ const ProductManagement = () => {
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <h2 className="fw-bold mb-0">Product Management</h2>
         <div className="d-flex gap-2">
+          <button className="btn btn-success" onClick={() => bulkFileInputRef.current?.click()} disabled={bulkUploading}>
+            <i className="fas fa-file-upload me-2"></i>
+            <span className="d-none d-sm-inline">{bulkUploading ? 'Uploading...' : 'Bulk Upload'}</span>
+            <span className="d-inline d-sm-none">Bulk</span>
+          </button>
+          <input 
+            ref={bulkFileInputRef}
+            type="file" 
+            accept=".csv,.json" 
+            style={{display: 'none'}} 
+            onChange={handleBulkUpload}
+          />
           <button className="btn btn-warning" onClick={() => { setEditProduct(null); setProductImages([]); setFormData(initialFormState); setShowModal(true); }}>
             <i className="fas fa-plus me-2"></i>
             <span className="d-none d-sm-inline">Add New Product</span>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import GoogleLogin from '../components/GoogleLogin';
 
@@ -9,7 +9,9 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login } = useAuth();
+  const redirect = searchParams.get('redirect') || '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,7 +39,7 @@ const Login = () => {
     
     try {
       await login(trimmedEmail, trimmedPassword);
-      navigate('/');
+      navigate(redirect);
     } catch (err) {
       const errorMsg = err?.message || 'Login failed';
       console.error('Login error:', errorMsg);

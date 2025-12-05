@@ -12,17 +12,15 @@ export const CartProvider = ({ children }) => {
   const { user, token } = useAuth();
 
   useEffect(() => {
-    fetchCart();
+    if (!user) {
+      setCartItems([]);
+      localStorage.removeItem('guest-cart');
+    }
   }, []);
 
   const fetchCart = async () => {
     if (!user || !token) {
-      const savedCart = localStorage.getItem('guest-cart');
-      try {
-        setCartItems(savedCart ? JSON.parse(savedCart) : []);
-      } catch (e) {
-        setCartItems([]);
-      }
+      setCartItems([]);
       return;
     }
 
@@ -32,19 +30,10 @@ export const CartProvider = ({ children }) => {
       if (response.success) {
         setCartItems(response.data?.items || []);
         setCartSummary(response.data?.summary || {});
-      } else if (response.error === 'NETWORK_ERROR') {
-        console.log('Network error fetching cart, using cached data');
-        // Keep existing cart items, don't clear them
       }
     } catch (error) {
       console.error('Failed to fetch cart:', error);
-      // Fallback to localStorage
-      const savedCart = localStorage.getItem('guest-cart');
-      try {
-        setCartItems(savedCart ? JSON.parse(savedCart) : []);
-      } catch (e) {
-        setCartItems([]);
-      }
+      setCartItems([]);
     } finally {
       setLoading(false);
     }
@@ -67,46 +56,25 @@ export const CartProvider = ({ children }) => {
 
   useEffect(() => {
     if (user && token) {
+      localStorage.removeItem('guest-cart');
       fetchCart();
       fetchCartSummary();
     } else {
-      fetchCart(); // Load from localStorage
+      setCartItems([]);
+      setCartSummary({});
     }
   }, [user, token]);
 
-  // Save to localStorage for guest users
-  useEffect(() => {
-    if (!user && cartItems.length >= 0) {
-      localStorage.setItem('guest-cart', JSON.stringify(cartItems));
-    }
-  }, [cartItems, user]);
+
 
   const addToCart = async (product) => {
+    if (!user || !token) {
+      toast.error('Please login to add items to cart');
+      throw new Error('LOGIN_REQUIRED');
+    }
+
     const productId = product.id || product._id;
     const quantity = product.quantity || 1;
-
-    if (!user || !token) {
-      // Guest user - use localStorage
-      const existingIndex = cartItems.findIndex(item => item.productId === productId);
-      
-      if (existingIndex >= 0) {
-        const updatedItems = [...cartItems];
-        updatedItems[existingIndex].quantity += quantity;
-        setCartItems(updatedItems);
-        toast.success('Cart updated!');
-      } else {
-        const newItem = {
-          productId,
-          name: product.name,
-          price: Number(product.price),
-          image: product.images?.[0] || product.image || '',
-          quantity: Number(quantity)
-        };
-        setCartItems([...cartItems, newItem]);
-        toast.success('Item added to cart!');
-      }
-      return { success: true };
-    }
 
     try {
       setLoading(true);
@@ -129,8 +97,7 @@ export const CartProvider = ({ children }) => {
 
   const removeFromCart = async (productId) => {
     if (!user || !token) {
-      setCartItems(prev => prev.filter(item => item.productId !== productId));
-      toast.success('Item removed from cart');
+      toast.error('Please login first');
       return;
     }
 
@@ -149,17 +116,13 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = async (productId, quantity) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
+    if (!user || !token) {
+      toast.error('Please login first');
       return;
     }
 
-    if (!user || !token) {
-      setCartItems(prev =>
-        prev.map(item =>
-          item.productId === productId ? { ...item, quantity } : item
-        )
-      );
+    if (quantity <= 0) {
+      removeFromCart(productId);
       return;
     }
 
@@ -176,11 +139,10 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const clearCart = async () => {
+  const clearCart = async (silent = false) => {
     if (!user || !token) {
       setCartItems([]);
-      localStorage.removeItem('guest-cart');
-      toast.success('Cart cleared');
+      if (!silent) toast.error('Please login first');
       return;
     }
 
@@ -189,10 +151,10 @@ export const CartProvider = ({ children }) => {
       await cartAPI.clear(token);
       setCartItems([]);
       setCartSummary({});
-      toast.success('Cart cleared');
+      if (!silent) toast.success('Cart cleared');
     } catch (error) {
       console.error('Failed to clear cart:', error);
-      toast.error('Failed to clear cart');
+      if (!silent) toast.error('Failed to clear cart');
     } finally {
       setLoading(false);
     }

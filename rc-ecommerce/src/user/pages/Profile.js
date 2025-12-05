@@ -225,7 +225,12 @@ const Profile = () => {
 
               {activeTab === 'orders' && (
                 <div>
-                  <h5 className="fw-bold mb-4">Order History</h5>
+                  <div className="d-flex justify-content-between align-items-center mb-4">
+                    <h5 className="fw-bold mb-0">Order History</h5>
+                    <Link to="/orders" className="btn btn-warning btn-sm">
+                      <i className="fas fa-list me-1"></i>View All Orders
+                    </Link>
+                  </div>
 
                   {orders.length === 0 ? (
                     <div className="text-center py-5">
@@ -234,38 +239,40 @@ const Profile = () => {
                       <Link to="/products" className="btn btn-warning mt-3">Start Shopping</Link>
                     </div>
                   ) : (
-                    orders.map(order => (
-                      <div key={order._id} className="card border-0 shadow-sm mb-3">
+                    orders.slice(0, 3).map(order => (
+                      <div key={order.id} className="card border-0 shadow-sm mb-3">
                         <div className="card-body">
                           <div className="row align-items-center mb-3">
                             <div className="col-md-6">
-                              <h6 className="fw-bold mb-1">Order #{order.orderId}</h6>
-                              <small className="text-muted"><i className="fas fa-calendar me-1"></i>{new Date(order.createdAt).toLocaleDateString()}</small>
+                              <h6 className="fw-bold mb-1">Order #{order.orderId || order.id}</h6>
+                              <small className="text-muted"><i className="fas fa-calendar me-1"></i>{new Date(order.createdAt?.toDate ? order.createdAt.toDate() : order.createdAt).toLocaleDateString()}</small>
                             </div>
                             <div className="col-md-6 text-md-end">
                               <span className={`badge bg-${orderStatuses[order.status]?.color || 'secondary'} px-3 py-2`}><i className={`fas ${orderStatuses[order.status]?.icon || 'fa-circle'} me-1`}></i>{orderStatuses[order.status]?.label || order.status}</span>
                             </div>
                           </div>
-                          {order.items?.map((item, idx) => (
-                            <div key={item._id || `${order._id}-${idx}`} className="d-flex align-items-center mb-3 pb-3 border-bottom">
-                              <img src={item.image || 'https://via.placeholder.com/80'} alt={item.name} className="rounded me-3" style={{width: '80px', height: '80px', objectFit: 'cover'}} />
+                          {order.items?.slice(0, 2).map((item, idx) => (
+                            <div key={item.id || `${order.id}-${idx}`} className="d-flex align-items-center mb-3 pb-3 border-bottom">
+                              <img src={item.image || 'https://via.placeholder.com/80'} alt={item.name} className="rounded me-3" style={{width: '60px', height: '60px', objectFit: 'cover'}} />
                               <div className="flex-grow-1">
-                                <h6 className="mb-1">{item.name}</h6>
-                                <p className="text-muted mb-0 small">Quantity: {item.quantity}</p>
+                                <h6 className="mb-1 small">{item.name}</h6>
+                                <p className="text-muted mb-0 small">Qty: {item.quantity}</p>
                               </div>
                               <div className="text-end">
-                                <h6 className="text-warning fw-bold mb-0">₹{(item.price * item.quantity).toLocaleString()}</h6>
+                                <h6 className="text-warning fw-bold mb-0 small">₹{(item.price * item.quantity).toLocaleString()}</h6>
                               </div>
                             </div>
                           ))}
+                          {order.items?.length > 2 && (
+                            <p className="text-muted small mb-3">+{order.items.length - 2} more items</p>
+                          )}
                           <div className="row">
                             <div className="col-md-6">
                               <p className="mb-1 small"><strong>Payment:</strong> {order.payment?.method?.toUpperCase()}</p>
-                              <p className="mb-1 small"><strong>Shipping:</strong> {order.shipping?.city}</p>
                             </div>
                             <div className="col-md-6 text-md-end">
-                              <h5 className="fw-bold text-dark mb-3">Total: <span className="text-warning">₹{order.summary?.total?.toLocaleString()}</span></h5>
-                              <Link to={`/order/${order.id}`} className="btn btn-outline-warning btn-sm"><i className="fas fa-eye me-1"></i>View</Link>
+                              <h6 className="fw-bold text-dark mb-2">Total: <span className="text-warning">₹{order.summary?.total?.toLocaleString()}</span></h6>
+                              <Link to={`/order/${order.orderId || order.id}`} className="btn btn-warning btn-sm"><i className="fas fa-eye me-1"></i>View Details</Link>
                             </div>
                           </div>
                         </div>

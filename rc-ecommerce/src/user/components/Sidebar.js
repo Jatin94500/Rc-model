@@ -7,45 +7,44 @@ import { useNavigate } from 'react-router-dom';
 
 const Sidebar = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [sidebarConfig, setSidebarConfig] = useState(null);
   const { addToCart } = useCart();
   const { addToWishlist } = useWishlist();
   const { user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchFeaturedProducts();
-    const interval = setInterval(fetchFeaturedProducts, 30000);
-    return () => clearInterval(interval);
+    const setupListeners = async () => {
+      try {
+        const { getDatabase, ref, onValue } = await import('firebase/database');
+        const db = getDatabase();
+        
+        onValue(ref(db, 'homepage/sidebar'), (snapshot) => {
+          setSidebarConfig(snapshot.val() || {});
+        });
+        
+        onValue(ref(db, 'products'), (snapshot) => {
+          const data = snapshot.val() || {};
+          const productsList = Object.keys(data).map(id => ({ _id: id, ...data[id] }));
+          const featured = productsList.filter(p => p.featured === true).slice(0, 3);
+          setFeaturedProducts(featured);
+        });
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    };
+    setupListeners();
   }, []);
-
-  const fetchFeaturedProducts = async () => {
-    try {
-      const { getDatabase, ref, onValue } = await import('firebase/database');
-      const db = getDatabase();
-      const productsRef = ref(db, 'products');
-      onValue(productsRef, (snapshot) => {
-        const data = snapshot.val() || {};
-        const productsList = Object.keys(data).map(id => ({ _id: id, ...data[id] }));
-        const featured = productsList.filter(p => p.featured === true).slice(0, 3);
-        setFeaturedProducts(featured);
-      });
-    } catch (error) {
-      console.error('Error fetching featured products:', error);
-      setFeaturedProducts([]);
-    }
-  };
   return (
     <div className="position-sticky" style={{top: '80px'}}>
-      {/* Flash Sale Ad */}
-      <div className="card border-0 shadow-sm mb-3 bg-danger text-white">
-        <div className="card-body text-center p-4">
-          <i className="fas fa-bolt display-4 mb-3"></i>
-          <h5 className="fw-bold">Flash Sale</h5>
-          <h2 className="fw-bold mb-2">50% OFF</h2>
-          <p className="small mb-3">Limited Time Only!</p>
-          <Link to="/products" className="btn btn-light btn-sm fw-bold">Shop Now</Link>
+      {/* Custom Banner */}
+      {sidebarConfig?.banner?.enabled && (
+        <div className="card border-0 shadow-sm mb-3">
+          <Link to={sidebarConfig.banner.link || '/products'}>
+            <img src={sidebarConfig.banner.image} alt="Banner" className="img-fluid rounded" style={{width: '100%', objectFit: 'cover'}} />
+          </Link>
         </div>
-      </div>
+      )}
 
       {/* Today's Deals */}
       {featuredProducts.length > 0 && (
@@ -118,47 +117,14 @@ const Sidebar = () => {
         </div>
       )}
 
-      {/* Free Shipping Banner */}
-      <div className="card border-0 shadow-sm mb-3 bg-success text-white">
-        <div className="card-body text-center p-3">
-          <i className="fas fa-shipping-fast display-5 mb-2"></i>
-          <h6 className="fw-bold mb-1">Free Shipping</h6>
-          <p className="small mb-0">On orders above ₹500</p>
-        </div>
-      </div>
-
-      {/* Special Offer */}
-      <div className="card border-warning border-2 shadow-sm mb-3">
-        <div className="card-body text-center p-3">
-          <span className="badge bg-warning text-dark mb-2">SPECIAL OFFER</span>
-          <h6 className="fw-bold mb-2">New Customer Discount</h6>
-          <p className="small text-muted mb-2">Get 10% off on first order</p>
-          <p className="small fw-bold text-warning mb-0">Use: WELCOME10</p>
-        </div>
-      </div>
-
-      {/* Categories Quick Links */}
-      <div className="card border-0 shadow-sm">
-        <div className="card-header bg-dark text-white">
-          <h6 className="mb-0 fw-bold">
-            <i className="fas fa-list text-warning me-2"></i>Categories
-          </h6>
-        </div>
-        <div className="card-body p-2">
-          <Link to="/products" className="d-block p-2 text-decoration-none text-dark border-bottom">
-            <i className="fas fa-plane text-warning me-2"></i>RC Planes
-          </Link>
-          <Link to="/products" className="d-block p-2 text-decoration-none text-dark border-bottom">
-            <i className="fas fa-helicopter text-warning me-2"></i>Drones
-          </Link>
-          <Link to="/products" className="d-block p-2 text-decoration-none text-dark border-bottom">
-            <i className="fas fa-car text-warning me-2"></i>RC Cars
-          </Link>
-          <Link to="/products" className="d-block p-2 text-decoration-none text-dark">
-            <i className="fas fa-cog text-warning me-2"></i>Parts & Accessories
+      {/* Secondary Banner */}
+      {sidebarConfig?.banner2?.enabled && (
+        <div className="card border-0 shadow-sm mb-3">
+          <Link to={sidebarConfig.banner2.link || '/products'}>
+            <img src={sidebarConfig.banner2.image} alt="Banner" className="img-fluid rounded" style={{width: '100%', objectFit: 'cover'}} />
           </Link>
         </div>
-      </div>
+      )}
     </div>
   );
 };

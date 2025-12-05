@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './user/styles/layout-fixes.css';
 import './user/styles/quick-fixes.css';
 import './user/styles/pages-theme.css';
 import './utils/toast';
+
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+const MobileApp = lazy(() => import('./mobile/MobileApp'));
 import { CartProvider } from './user/context/CartContext';
 import { AuthProvider } from './user/context/AuthContext';
 import { WishlistProvider } from './user/context/WishlistContext';
@@ -18,12 +21,13 @@ import CartPage from './user/pages/CartPage';
 import Auth from './user/pages/Auth';
 import Profile from './user/pages/Profile';
 import ProductDetail from './user/pages/ProductDetail';
-import Checkout from './user/pages/Checkout';
+import CheckoutPage from './user/pages/CheckoutPage';
 import Contact from './user/pages/Contact';
 import About from './user/pages/About';
 import FAQ from './user/pages/FAQ';
 import OrdersPage from './user/pages/OrdersPage';
 import OrderDetailPage from './user/pages/OrderDetailPage';
+import OrderSuccessPage from './user/pages/OrderSuccessPage';
 import WishlistPage from './user/pages/WishlistPage';
 import ComparePage from './user/pages/ComparePage';
 import ShippingPolicyPage from './user/pages/ShippingPolicyPage';
@@ -55,11 +59,20 @@ import PaymentMethodManagement from './admin/components/PaymentMethodManagement'
 import TodaysDeals from './admin/components/TodaysDeals';
 import TrendingProducts from './admin/components/TrendingProducts';
 import FeaturedProducts from './admin/components/FeaturedProducts';
-import AdminApp from './admin/AdminApp';
 import ProtectedRoute from './user/components/ProtectedRoute';
 import ErrorBoundary from './ErrorBoundary';
 
+const LoadingFallback = () => <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'100vh'}}><div className="spinner-border text-warning" role="status"><span className="visually-hidden">Loading...</span></div></div>;
+
 function App() {
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   return (
     <React.StrictMode>
       <ErrorBoundary>
@@ -70,9 +83,10 @@ function App() {
                 <WishlistProvider>
                   <CartProvider>
                     <Router>
-                      <Routes>
-                        <Route path="/admin/*" element={<AdminApp />} />
-                        <Route path="*" element={
+                      <Suspense fallback={<LoadingFallback />}>
+                        <Routes>
+                          <Route path="/admin/*" element={<AdminApp />} />
+                          <Route path="*" element={isMobile ? <MobileApp /> : (
                           <div className="app d-flex flex-column min-vh-100">
                             <Navbar />
                             <main className="flex-grow-1">
@@ -83,7 +97,7 @@ function App() {
                                 <Route path="/category/:category/:subcategory" element={<CategoryPage />} />
                                 <Route path="/product/:id" element={<ProductDetail />} />
                                 <Route path="/cart" element={<CartPage />} />
-                                <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+                                <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
                                 <Route path="/login" element={<Auth />} />
                                 <Route path="/auth/success" element={<AuthSuccess />} />
                                 <Route path="/auth/callback" element={<AuthCallback />} />
@@ -95,6 +109,7 @@ function App() {
                                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                                 <Route path="/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
                                 <Route path="/order/:id" element={<ProtectedRoute><OrderDetailPage /></ProtectedRoute>} />
+                                <Route path="/order-success/:orderId" element={<ProtectedRoute><OrderSuccessPage /></ProtectedRoute>} />
                                 <Route path="/wishlist" element={<WishlistPage />} />
                                 <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
                                 <Route path="/reviews" element={<ProtectedRoute><ReviewsPage /></ProtectedRoute>} />
@@ -110,8 +125,9 @@ function App() {
                             <NotificationPrompt />
                             <Footer />
                           </div>
-                        } />
-                      </Routes>
+                        )} />
+                        </Routes>
+                      </Suspense>
                     </Router>
                   </CartProvider>
                 </WishlistProvider>

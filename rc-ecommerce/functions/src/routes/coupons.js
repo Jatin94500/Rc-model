@@ -79,9 +79,19 @@ router.post('/validate', async (req, res) => {
       discount = coupon.discountValue;
     }
     
-    await db.ref(`coupons/${couponId}/usedCount`).transaction(count => (count || 0) + 1);
-    
     res.json({ success: true, data: { ...coupon, id: couponId, discount } });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/apply', async (req, res) => {
+  try {
+    const { couponId } = req.body;
+    if (!couponId) return res.status(400).json({ success: false, message: 'Coupon ID required' });
+    
+    await db.ref(`coupons/${couponId}/usedCount`).transaction(count => (count || 0) + 1);
+    res.json({ success: true, message: 'Coupon applied successfully' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

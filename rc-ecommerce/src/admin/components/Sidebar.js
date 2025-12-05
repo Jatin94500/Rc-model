@@ -13,20 +13,15 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
 
   const menuItems = [
     { path: '/admin/dashboard', icon: 'fas fa-tachometer-alt', label: 'Dashboard' },
-    { path: '/admin/homepage', icon: 'fas fa-home', label: 'Home Page Designer' },
+    { path: '/admin/homepage', icon: 'fas fa-home', label: 'Homepage' },
     { path: '/admin/products', icon: 'fas fa-box', label: 'Products' },
-    { path: '/admin/featured', icon: 'fas fa-star', label: 'Featured Products' },
-    { path: '/admin/todays-deals', icon: 'fas fa-fire', label: "Today's Deals" },
-    { path: '/admin/orders', icon: 'fas fa-shopping-cart', label: 'Orders' },
     { path: '/admin/categories', icon: 'fas fa-tags', label: 'Categories' },
-    { path: '/admin/banners', icon: 'fas fa-image', label: 'Banners' },
+    { path: '/admin/orders', icon: 'fas fa-shopping-cart', label: 'Orders' },
+    { path: '/admin/offer-banners', icon: 'fas fa-ad', label: 'Offer Banners' },
     { path: '/admin/coupons', icon: 'fas fa-ticket-alt', label: 'Coupons' },
-    { path: '/admin/payment-methods', icon: 'fas fa-credit-card', label: 'Payment Methods' },
     { path: '/admin/reviews', icon: 'fas fa-comment', label: 'Reviews' },
+    { path: '/admin/users', icon: 'fas fa-users', label: 'Customers' },
     { path: '/admin/analytics', icon: 'fas fa-chart-bar', label: 'Analytics' },
-    { path: '/admin/inventory', icon: 'fas fa-warehouse', label: 'Inventory' },
-    { path: '/admin/users', icon: 'fas fa-users', label: 'Users' },
-    { path: '/admin/export', icon: 'fas fa-file-excel', label: 'Export Data' },
     { path: '/admin/settings', icon: 'fas fa-cog', label: 'Settings' }
   ];
 

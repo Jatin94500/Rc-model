@@ -1,13 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import api from '../../services/api';
-import { toast } from 'react-toastify';
+import OffersSection from '../components/OffersSection';
+import api from '../../utils/api';
+import toast from '../../utils/toast';
 
 const CartPage = () => {
   const { cartItems, updateQuantity, removeFromCart, getCartTotal, addToCart } = useCart();
+  const navigate = useNavigate();
   const [suggestions, setSuggestions] = useState([]);
   const [addingToCart, setAddingToCart] = useState({});
+
+  const handleApplyCoupon = (couponCode) => {
+    navigate('/checkout', { state: { couponCode } });
+  };
 
   useEffect(() => {
     const fetchSuggestions = async () => {
@@ -56,11 +62,32 @@ const CartPage = () => {
   const total = subtotal + shipping;
 
   return (
-    <div className="bg-light py-3 py-md-5">
-      <div className="container">
-        <h1 className="fw-bold mb-3 mb-md-4 fs-4 fs-md-2">
-          Shopping <span className="text-warning">Cart</span>
-        </h1>
+    <>
+      {/* Hero Section */}
+      <div className="bg-dark text-white py-4" style={{background: 'linear-gradient(135deg, #212529 0%, #343a40 100%)'}}>
+        <div className="container">
+          <div className="row align-items-center">
+            <div className="col-md-8">
+              <h1 className="fw-bold mb-2">
+                <i className="fas fa-shopping-cart text-warning me-3"></i>
+                Shopping <span className="text-warning">Cart</span>
+              </h1>
+              <p className="mb-0 text-light">
+                <i className="fas fa-box me-2"></i>{cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} in your cart
+              </p>
+            </div>
+            <div className="col-md-4 text-md-end mt-3 mt-md-0">
+              <div className="d-inline-block bg-warning text-dark px-4 py-3 rounded shadow">
+                <small className="d-block mb-1">Cart Total</small>
+                <h3 className="mb-0 fw-bold">₹{getCartTotal().toLocaleString()}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-light py-3 py-md-5">
+        <div className="container">
         
         <div className="row g-3 g-md-4">
           <div className="col-lg-8">
@@ -164,6 +191,11 @@ const CartPage = () => {
               </Link>
             </div>
 
+            {/* Offers Section */}
+            <div className="mt-4">
+              <OffersSection position="cart" onApplyCoupon={handleApplyCoupon} />
+            </div>
+
             {/* Product Suggestions */}
             {suggestions.length > 0 && (
               <div className="mt-4">
@@ -250,15 +282,16 @@ const CartPage = () => {
                   <h5 className="fw-bold">Total</h5>
                   <h5 className="fw-bold text-warning">₹{total.toLocaleString()}</h5>
                 </div>
-                <Link to="/checkout" className="btn btn-warning w-100 fw-bold py-3">
+                <Link to="/checkout" className="btn w-100 fw-bold py-3 text-dark" style={{backgroundColor: '#ffc107'}}>
                   <i className="fas fa-lock me-2"></i>Proceed to Checkout
                 </Link>
               </div>
             </div>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

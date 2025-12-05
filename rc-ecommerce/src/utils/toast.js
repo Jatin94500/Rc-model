@@ -6,15 +6,14 @@ class Toast {
   }
 
   init() {
-    // Create toast container if it doesn't exist
-    if (!document.getElementById('toast-container')) {
+    // Ensure only one toast container exists
+    this.container = document.getElementById('toast-container');
+    if (!this.container) {
       this.container = document.createElement('div');
       this.container.id = 'toast-container';
       this.container.className = 'position-fixed top-0 end-0 p-3';
       this.container.style.zIndex = '9999';
       document.body.appendChild(this.container);
-    } else {
-      this.container = document.getElementById('toast-container');
     }
   }
 

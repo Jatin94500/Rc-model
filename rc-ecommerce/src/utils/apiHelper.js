@@ -135,12 +135,15 @@ export const formatUserData = (user) => {
 export const formatOrderData = (order) => {
   const orderId = getId(order);
   return {
+    ...order,
     id: orderId,
     _id: orderId,
     orderId: order.orderId || orderId,
     status: order.status || 'pending',
-    total: Number(order.total) || 0,
+    summary: order.summary || { subtotal: 0, shipping: 0, discount: 0, total: 0 },
     items: Array.isArray(order.items) ? order.items : [],
+    shipping: order.shipping || {},
+    payment: order.payment || {},
     createdAt: order.createdAt || new Date(),
     updatedAt: order.updatedAt || new Date()
   };
