@@ -14,9 +14,11 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
   const menuItems = [
     { path: '/admin/dashboard', icon: 'fas fa-tachometer-alt', label: 'Dashboard' },
     { path: '/admin/homepage', icon: 'fas fa-home', label: 'Homepage' },
+    { path: '/admin/mobile-homepage', icon: 'fas fa-mobile-alt', label: 'Mobile Homepage' },
     { path: '/admin/products', icon: 'fas fa-box', label: 'Products' },
     { path: '/admin/categories', icon: 'fas fa-tags', label: 'Categories' },
     { path: '/admin/orders', icon: 'fas fa-shopping-cart', label: 'Orders' },
+    { path: '/admin/packing-slips', icon: 'fas fa-print', label: 'Packing Slips' },
     { path: '/admin/offer-banners', icon: 'fas fa-ad', label: 'Offer Banners' },
     { path: '/admin/coupons', icon: 'fas fa-ticket-alt', label: 'Coupons' },
     { path: '/admin/reviews', icon: 'fas fa-comment', label: 'Reviews' },

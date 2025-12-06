@@ -125,6 +125,15 @@ const Sidebar = () => {
           </Link>
         </div>
       )}
+
+      {/* Clearance Sale Banner */}
+      {sidebarConfig?.clearanceSale?.enabled && (
+        <div className="card border-0 shadow-sm mb-3">
+          <Link to={sidebarConfig.clearanceSale.link || '/products'}>
+            <img src={sidebarConfig.clearanceSale.image} alt="Clearance Sale" className="img-fluid rounded" style={{width: '100%', objectFit: 'cover'}} />
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-const functions = require('firebase-functions');
+const { onRequest } = require('firebase-functions/v2/https');
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -34,16 +34,21 @@ const offerRoutes = require('./src/routes/offers');
 const deliveryRoutes = require('./src/routes/delivery');
 const salesFeaturesRoutes = require('./src/routes/salesFeatures');
 const contactRoutes = require('./src/routes/contact');
+const packingSlipRoutes = require('./src/routes/packingSlip');
 
 const app = express();
 
-app.use(cors({ 
-  origin: true,
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
-app.options('*', cors());
+app.use((req, res, next) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.set('Access-Control-Allow-Credentials', 'true');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).send('');
+  }
+  next();
+});
+app.use(cors({ origin: true, credentials: true }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(verifyToken);
@@ -90,6 +95,7 @@ app.use('/offers', offerRoutes);
 app.use('/delivery', deliveryRoutes);
 app.use('/sales-features', salesFeaturesRoutes);
 app.use('/contact', contactRoutes);
+app.use('/packing-slip', packingSlipRoutes);
 
 app.all('*', (req, res) => {
   res.status(404).json({ success: false, message: 'Route not found' });
@@ -97,4 +103,9 @@ app.all('*', (req, res) => {
 
 app.use(errorHandler);
 
-exports.winghobbiesapi = functions.https.onRequest(app);
+exports.winghobbiesapi = onRequest({
+  timeoutSeconds: 300,
+  memory: '512MiB',
+  cors: true,
+  invoker: 'public'
+}, app);

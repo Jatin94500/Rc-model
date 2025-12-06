@@ -14,6 +14,7 @@ import CouponManagement from './components/CouponManagement';
 import ReviewManagement from './components/ReviewManagement';
 import Settings from './components/Settings';
 import HomePageDesigner from './components/HomePageDesigner';
+import MobileHomeDesigner from './components/MobileHomeDesigner';
 import PaymentMethodManagement from './components/PaymentMethodManagement';
 import NotificationManager from './components/NotificationManager';
 import TodaysDeals from './components/TodaysDeals';
@@ -24,6 +25,7 @@ import OfferManagement from './components/OfferManagement';
 import SalesFeaturesControl from './components/SalesFeaturesControl';
 import HomePageBanners from './components/HomePageBanners';
 import OfferBannerManagement from './components/OfferBannerManagement';
+import PackingSlip from './components/PackingSlip';
 import AdminSidebar from './components/Sidebar';
 import AdminNavbar from './components/AdminNavbar';
 import './admin-navbar.css';
@@ -118,9 +120,11 @@ const AdminLayout = () => {
             <Route path="/" element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="homepage" element={<HomePageDesigner />} />
+            <Route path="mobile-homepage" element={<MobileHomeDesigner />} />
             <Route path="products" element={<ProductManagement />} />
             <Route path="categories" element={<CategoryManagement />} />
             <Route path="orders" element={<OrderManagement />} />
+            <Route path="packing-slips" element={<PackingSlip />} />
             <Route path="offer-banners" element={<OfferBannerManagement />} />
             <Route path="coupons" element={<CouponManagement />} />
             <Route path="reviews" element={<ReviewManagement />} />

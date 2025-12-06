@@ -260,6 +260,23 @@ const CheckoutPage = () => {
       }
 
       const token = await user.getIdToken();
+      
+      // Save address to user profile
+      const { getDatabase, ref: dbRef, push, set } = await import('firebase/database');
+      const db = getDatabase();
+      const addressData = {
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+        city: formData.city,
+        state: formData.state,
+        pincode: formData.pincode,
+        isDefault: false,
+        createdAt: Date.now()
+      };
+      const newAddressRef = push(dbRef(db, `users/${user.uid}/addresses`));
+      await set(newAddressRef, addressData);
+      
       const API_URL = process.env.REACT_APP_API_BASE_URL || process.env.REACT_APP_API_URL;
       const res = await fetch(`${API_URL}/orders`, {
         method: 'POST',

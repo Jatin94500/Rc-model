@@ -9,7 +9,8 @@ const HomePageDesigner = () => {
     saleBanner: { enabled: false, image: '', link: '/products' },
     sidebar: {
       banner: { enabled: false, image: '', link: '/products' },
-      banner2: { enabled: false, image: '', link: '/products' }
+      banner2: { enabled: false, image: '', link: '/products' },
+      clearanceSale: { enabled: false, image: '', link: '/products' }
     },
     features: {
       freeShipping: { enabled: true, text: 'Free Shipping Over ₹500', icon: 'fa-shipping-fast' },
@@ -158,47 +159,8 @@ const HomePageDesigner = () => {
                     </div>
                   </div>
 
-                  {/* Sale Banner */}
-                  <div className="card mb-4">
-                    <div className="card-header bg-light">
-                      <div className="form-check form-switch">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          checked={config.saleBanner?.enabled || false}
-                          onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, enabled: e.target.checked } })}
-                        />
-                        <label className="form-check-label fw-bold">Sale Banner</label>
-                      </div>
-                    </div>
-                    <div className="card-body">
-                      <div className="row g-3">
-                        <div className="col-md-6">
-                          <label className="form-label">Image URL</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            value={config.saleBanner?.image || ''}
-                            onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, image: e.target.value } })}
-                            placeholder="https://example.com/sale-banner.jpg"
-                          />
-                        </div>
-                        <div className="col-md-6">
-                          <label className="form-label">Click Link</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            value={config.saleBanner?.link || ''}
-                            onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, link: e.target.value } })}
-                            placeholder="/products"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
                   {/* Hero Section */}
-                  <div className="card">
+                  <div className="card mb-4">
                     <div className="card-header bg-light">
                       <div className="form-check form-switch">
                         <input
@@ -317,7 +279,7 @@ const HomePageDesigner = () => {
                   </div>
 
                   {/* Category Section */}
-                  <div className="card">
+                  <div className="card mb-4">
                     <div className="card-header bg-light">
                       <h6 className="mb-0 fw-bold">Category Section Text</h6>
                     </div>
@@ -341,6 +303,45 @@ const HomePageDesigner = () => {
                             value={config.categorySection?.subtitle || ''}
                             onChange={(e) => setConfig({ ...config, categorySection: { ...config.categorySection, subtitle: e.target.value } })}
                             placeholder="Browse our complete range of RC parts and components"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sale Banner */}
+                  <div className="card">
+                    <div className="card-header bg-light">
+                      <div className="form-check form-switch">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          checked={config.saleBanner?.enabled || false}
+                          onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, enabled: e.target.checked } })}
+                        />
+                        <label className="form-check-label fw-bold">Sale Banner (Between Categories & Products)</label>
+                      </div>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-6">
+                          <label className="form-label">Image URL</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.saleBanner?.image || ''}
+                            onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, image: e.target.value } })}
+                            placeholder="https://example.com/sale-banner.jpg"
+                          />
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label">Click Link</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.saleBanner?.link || ''}
+                            onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, link: e.target.value } })}
+                            placeholder="/products"
                           />
                         </div>
                       </div>
@@ -394,7 +395,7 @@ const HomePageDesigner = () => {
                   </div>
 
                   {/* Banner 2 */}
-                  <div className="card">
+                  <div className="card mb-4">
                     <div className="card-header bg-light">
                       <div className="form-check form-switch">
                         <input
@@ -426,6 +427,45 @@ const HomePageDesigner = () => {
                             value={config.sidebar?.banner2?.link || ''}
                             onChange={(e) => setConfig({ ...config, sidebar: { ...config.sidebar, banner2: { ...config.sidebar?.banner2, link: e.target.value } } })}
                             placeholder="/products"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Clearance Sale Banner */}
+                  <div className="card">
+                    <div className="card-header bg-light">
+                      <div className="form-check form-switch">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          checked={config.sidebar?.clearanceSale?.enabled || false}
+                          onChange={(e) => setConfig({ ...config, sidebar: { ...config.sidebar, clearanceSale: { ...config.sidebar?.clearanceSale, enabled: e.target.checked } } })}
+                        />
+                        <label className="form-check-label fw-bold">Clearance Sale Banner</label>
+                      </div>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-6">
+                          <label className="form-label">Image URL</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.sidebar?.clearanceSale?.image || ''}
+                            onChange={(e) => setConfig({ ...config, sidebar: { ...config.sidebar, clearanceSale: { ...config.sidebar?.clearanceSale, image: e.target.value } } })}
+                            placeholder="https://example.com/clearance-sale.jpg"
+                          />
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label">Click Link</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.sidebar?.clearanceSale?.link || ''}
+                            onChange={(e) => setConfig({ ...config, sidebar: { ...config.sidebar, clearanceSale: { ...config.sidebar?.clearanceSale, link: e.target.value } } })}
+                            placeholder="/products?sort=clearance"
                           />
                         </div>
                       </div>

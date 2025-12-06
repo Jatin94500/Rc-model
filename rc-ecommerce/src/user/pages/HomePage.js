@@ -117,18 +117,25 @@ const HomePage = () => {
           <div className="container">
             <div className="row align-items-center">
               <div className="col-md-6">
-                {config?.hero?.badge && (
+                {config.hero?.badge && config.hero.badge.trim() && (
                   <span className="badge bg-warning text-dark mb-3 px-3 py-2">
                     <i className="fas fa-bolt me-1"></i>{config.hero.badge}
                   </span>
                 )}
-                <h1 className="display-4 fw-bold mb-3">{config?.hero?.slides?.[0]?.title || 'Premium RC Parts & Components'}</h1>
-                <p className="lead mb-4">{config?.hero?.slides?.[0]?.subtitle || 'High-performance motors, batteries, ESCs, servos, and complete RC systems for enthusiasts'}</p>
+                <h1 className="display-4 fw-bold mb-3">
+                  {(config.hero?.slides && config.hero.slides[0]?.title) || 'Premium RC Parts & Components'}
+                </h1>
+                <p className="lead mb-4">
+                  {(config.hero?.slides && config.hero.slides[0]?.subtitle) || 'High-performance motors, batteries, ESCs, servos, and complete RC systems for enthusiasts'}
+                </p>
                 <div className="d-flex gap-3">
-                  <Link to={config?.hero?.slides?.[0]?.link || '/products'} className="btn btn-warning btn-lg fw-bold px-4">
-                    {config?.hero?.slides?.[0]?.cta || 'Shop Now'} <i className="fas fa-arrow-right ms-2"></i>
+                  <Link 
+                    to={(config.hero?.slides && config.hero.slides[0]?.link) || '/products'} 
+                    className="btn btn-warning btn-lg fw-bold px-4"
+                  >
+                    {(config.hero?.slides && config.hero.slides[0]?.cta) || 'Shop Now'} <i className="fas fa-arrow-right ms-2"></i>
                   </Link>
-                  {config?.hero?.secondaryBtn && (
+                  {config.hero?.secondaryBtn && config.hero.secondaryBtn.trim() && (
                     <Link to={config.hero.secondaryBtnLink || '/products'} className="btn btn-outline-light btn-lg px-4">
                       {config.hero.secondaryBtn}
                     </Link>
@@ -136,7 +143,11 @@ const HomePage = () => {
                 </div>
               </div>
               <div className="col-md-6">
-                <img src={config?.hero?.slides?.[0]?.image || '/assets/designer.png'} alt="RC Models" className="img-fluid rounded shadow-lg" />
+                <img 
+                  src={(config.hero?.slides && config.hero.slides[0]?.image) || 'https://images-eu.ssl-images-amazon.com/images/G/31/sudipta/GW/BAU/low_1._CB777991903_.jpg'} 
+                  alt="RC Models" 
+                  className="img-fluid rounded shadow-lg" 
+                />
               </div>
             </div>
           </div>

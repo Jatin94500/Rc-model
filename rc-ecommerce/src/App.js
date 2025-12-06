@@ -31,6 +31,11 @@ import OrderSuccessPage from './user/pages/OrderSuccessPage';
 import WishlistPage from './user/pages/WishlistPage';
 import ComparePage from './user/pages/ComparePage';
 import ShippingPolicyPage from './user/pages/ShippingPolicyPage';
+import ContactUs from './user/pages/ContactUs';
+import ShippingPolicy from './user/pages/ShippingPolicy';
+import TermsConditions from './user/pages/TermsConditions';
+import RefundPolicy from './user/pages/RefundPolicy';
+import PrivacyPolicy from './user/pages/PrivacyPolicy';
 import ChatWidget from './user/components/ChatWidget';
 import NotFoundPage from './user/pages/NotFoundPage';
 import CategoryPage from './user/pages/CategoryPage';
@@ -118,6 +123,11 @@ function App() {
                                 <Route path="/compare" element={<ComparePage />} />
                                 <Route path="/shipping" element={<ShippingPolicyPage />} />
                                 <Route path="/about" element={<About />} />
+                                <Route path="/contact-us" element={<ContactUs />} />
+                                <Route path="/shipping-policy" element={<ShippingPolicy />} />
+                                <Route path="/terms-conditions" element={<TermsConditions />} />
+                                <Route path="/refund-policy" element={<RefundPolicy />} />
+                                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                                 <Route path="*" element={<NotFoundPage />} />
                               </Routes>
                             </main>

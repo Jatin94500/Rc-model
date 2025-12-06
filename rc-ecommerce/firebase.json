@@ -1,7 +1,7 @@
 {
-  "functions": {
+  "functions": [{
     "source": "functions",
-    "runtime": "nodejs20",
+    "codebase": "default",
     "ignore": [
       "node_modules",
       ".git",
@@ -9,7 +9,7 @@
       "firebase-debug.*.log",
       "*.local"
     ]
-  },
+  }],
   "hosting": {
     "public": "build",
     "ignore": [

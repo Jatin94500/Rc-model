@@ -28,6 +28,7 @@ const initialFormState = {
 
 const ProductManagement = () => {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editProduct, setEditProduct] = useState(null);
@@ -44,7 +45,21 @@ const ProductManagement = () => {
 
   useEffect(() => {
     fetchProducts();
+    fetchCategories();
   }, []);
+
+  const fetchCategories = async () => {
+    try {
+      const { getDatabase, ref, onValue } = await import('firebase/database');
+      const db = getDatabase();
+      onValue(ref(db, 'categories'), (snapshot) => {
+        const data = snapshot.val() || {};
+        setCategories(Object.keys(data).map(id => ({ id, ...data[id] })).filter(c => c.enabled).sort((a, b) => (a.order || 0) - (b.order || 0)));
+      });
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
 
   const fetchProducts = async () => {
     try {
@@ -329,10 +344,9 @@ const ProductManagement = () => {
                 onChange={(e) => setFilters({...filters, category: e.target.value})}
               >
                 <option value="">All Categories</option>
-                <option value="planes">Planes</option>
-                <option value="helicopters">Helicopters</option>
-                <option value="drones">Drones</option>
-                <option value="cars">Cars</option>
+                {categories.map(cat => (
+                  <option key={cat.id} value={cat.slug}>{cat.name}</option>
+                ))}
               </select>
             </div>
             <div className="col-md-2">
@@ -450,14 +464,13 @@ const ProductManagement = () => {
                     <div className="col-12 col-md-6">
                       <label className="form-label">Category</label>
                       <select className="form-select" value={formData.category} name="category" onChange={handleFormChange} required>
-                        <option value="planes">Planes</option>
-                        <option value="helicopters">Helicopters</option>
-                        <option value="drones">Drones</option>
-                        <option value="cars">Cars</option>
-                        <option value="controllers">Controllers</option>
-                        <option value="parts">Parts</option>
-                        <option value="batteries">Batteries</option>
-                        <option value="motors">Motors</option>
+                        {categories.length === 0 ? (
+                          <option value="">No categories available</option>
+                        ) : (
+                          categories.map(cat => (
+                            <option key={cat.id} value={cat.slug}>{cat.name}</option>
+                          ))
+                        )}
                       </select>
                     </div>
                     <div className="col-6 col-md-3">
