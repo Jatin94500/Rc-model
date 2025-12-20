@@ -1,5 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { initAnalytics, trackPageView } from './utils/analytics';
 import './user/styles/layout-fixes.css';
 import './user/styles/quick-fixes.css';
 import './user/styles/pages-theme.css';
@@ -69,10 +71,21 @@ import ErrorBoundary from './ErrorBoundary';
 
 const LoadingFallback = () => <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'100vh'}}><div className="spinner-border text-warning" role="status"><span className="visually-hidden">Loading...</span></div></div>;
 
+const AppContent = () => {
+  const location = useLocation();
+  
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location]);
+  
+  return null;
+};
+
 function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   useEffect(() => {
+    initAnalytics();
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -88,54 +101,63 @@ function App() {
                 <WishlistProvider>
                   <CartProvider>
                     <Router>
+                      <Toaster position="top-center" />
+                      <AppContent />
                       <Suspense fallback={<LoadingFallback />}>
                         <Routes>
                           <Route path="/admin/*" element={<AdminApp />} />
-                          <Route path="*" element={isMobile ? <MobileApp /> : (
-                          <div className="app d-flex flex-column min-vh-100">
-                            <Navbar />
-                            <main className="flex-grow-1">
-                              <Routes>
-                                <Route path="/" element={<Home />} />
-                                <Route path="/products" element={<Products />} />
-                                <Route path="/category/:category" element={<CategoryPage />} />
-                                <Route path="/category/:category/:subcategory" element={<CategoryPage />} />
-                                <Route path="/product/:id" element={<ProductDetail />} />
-                                <Route path="/cart" element={<CartPage />} />
-                                <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
-                                <Route path="/login" element={<Auth />} />
-                                <Route path="/auth/success" element={<AuthSuccess />} />
-                                <Route path="/auth/callback" element={<AuthCallback />} />
-                                <Route path="/forgot-password" element={<ForgotPassword />} />
-                                <Route path="/reset-password/:token" element={<ResetPassword />} />
-                                <Route path="/track-order" element={<OrderTracking />} />
-                                <Route path="/track/:orderId" element={<OrderTracking />} />
-                                <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-                                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                                <Route path="/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
-                                <Route path="/order/:id" element={<ProtectedRoute><OrderDetailPage /></ProtectedRoute>} />
-                                <Route path="/order-success/:orderId" element={<ProtectedRoute><OrderSuccessPage /></ProtectedRoute>} />
-                                <Route path="/wishlist" element={<WishlistPage />} />
-                                <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-                                <Route path="/reviews" element={<ProtectedRoute><ReviewsPage /></ProtectedRoute>} />
-                                <Route path="/contact" element={<Contact />} />
-                                <Route path="/faq" element={<FAQ />} />
-                                <Route path="/compare" element={<ComparePage />} />
-                                <Route path="/shipping" element={<ShippingPolicyPage />} />
-                                <Route path="/about" element={<About />} />
-                                <Route path="/contact-us" element={<ContactUs />} />
-                                <Route path="/shipping-policy" element={<ShippingPolicy />} />
-                                <Route path="/terms-conditions" element={<TermsConditions />} />
-                                <Route path="/refund-policy" element={<RefundPolicy />} />
-                                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                                <Route path="*" element={<NotFoundPage />} />
-                              </Routes>
-                            </main>
-                            <ChatWidget />
-                            <NotificationPrompt />
-                            <Footer />
-                          </div>
-                        )} />
+                          {isMobile ? (
+                            <Route path="*" element={<MobileApp />} />
+                          ) : (
+                            <>
+                              <Route path="*" element={
+                                <div className="app d-flex flex-column min-vh-100">
+                                  <Navbar />
+                                  <main className="flex-grow-1">
+                                    <Routes>
+                                      <Route path="/" element={<Home />} />
+                                      <Route path="/products" element={<Products />} />
+                                      <Route path="/category/:category" element={<CategoryPage />} />
+                                      <Route path="/category/:category/:subcategory" element={<CategoryPage />} />
+                                      <Route path="/product/:id" element={<ProductDetail />} />
+                                      <Route path="/cart" element={<CartPage />} />
+                                      <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+                                      <Route path="/login" element={<Auth />} />
+                                      <Route path="/auth/success" element={<AuthSuccess />} />
+                                      <Route path="/auth/callback" element={<AuthCallback />} />
+                                      <Route path="/forgot-password" element={<ForgotPassword />} />
+                                      <Route path="/reset-password/:token" element={<ResetPassword />} />
+                                      <Route path="/track-order" element={<OrderTracking />} />
+                                      <Route path="/track/:orderId" element={<OrderTracking />} />
+                                      <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+                                      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                                      <Route path="/account" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                                      <Route path="/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
+                                      <Route path="/order/:id" element={<ProtectedRoute><OrderDetailPage /></ProtectedRoute>} />
+                                      <Route path="/order-success/:orderId" element={<ProtectedRoute><OrderSuccessPage /></ProtectedRoute>} />
+                                      <Route path="/wishlist" element={<WishlistPage />} />
+                                      <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+                                      <Route path="/reviews" element={<ProtectedRoute><ReviewsPage /></ProtectedRoute>} />
+                                      <Route path="/contact" element={<Contact />} />
+                                      <Route path="/faq" element={<FAQ />} />
+                                      <Route path="/compare" element={<ComparePage />} />
+                                      <Route path="/shipping" element={<ShippingPolicyPage />} />
+                                      <Route path="/about" element={<About />} />
+                                      <Route path="/contact-us" element={<ContactUs />} />
+                                      <Route path="/shipping-policy" element={<ShippingPolicy />} />
+                                      <Route path="/terms-conditions" element={<TermsConditions />} />
+                                      <Route path="/refund-policy" element={<RefundPolicy />} />
+                                      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                                      <Route path="*" element={<NotFoundPage />} />
+                                    </Routes>
+                                  </main>
+                                  <ChatWidget />
+                                  <NotificationPrompt />
+                                  <Footer />
+                                </div>
+                              } />
+                            </>
+                          )}
                         </Routes>
                       </Suspense>
                     </Router>

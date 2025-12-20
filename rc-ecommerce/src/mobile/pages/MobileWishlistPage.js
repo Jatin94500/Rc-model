@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { useGesture } from '@use-gesture/react';
 import { useAuth } from '../../user/context/AuthContext';
 import { useWishlist } from '../../user/context/WishlistContext';
 import { useCart } from '../../user/context/CartContext';
 import MobileHeader from '../components/MobileHeader';
-import toast from '../../utils/toast';
+import LazyImage from '../../components/LazyImage';
+import { ProductListSkeleton } from '../../components/ProductSkeleton';
+import { showSuccess } from '../../utils/toastNotification';
 import { getDatabase, ref, onValue } from 'firebase/database';
 
 const MobileWishlistPage = () => {
@@ -36,20 +40,20 @@ const MobileWishlistPage = () => {
 
   const handleAddToCart = async (product) => {
     await addToCart({ ...product, quantity: 1 });
-    toast.success('Added to cart!');
+    showSuccess('Added to cart!');
   };
 
   const handleRemove = async (productId) => {
     await removeFromWishlist(productId);
-    toast.success('Removed from wishlist');
+    showSuccess('Removed from wishlist');
   };
 
   if (loading) {
     return (
       <div style={{paddingTop: '60px'}}>
         <MobileHeader title="Wishlist" onMenuClick={() => setSidebarOpen(true)} isHomePage />
-        <div className="text-center py-5">
-          <div className="spinner-border text-warning"></div>
+        <div className="px-3 py-3">
+          <ProductListSkeleton count={6} />
         </div>
       </div>
     );
@@ -96,12 +100,19 @@ const MobileWishlistPage = () => {
           </div>
         ) : (
           <div className="row g-2">
-            {products.map(product => (
-              <div key={product.id} className="col-6">
+            {products.map((product, idx) => (
+              <motion.div 
+                key={product.id} 
+                className="col-6"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ delay: idx * 0.05 }}
+              >
                 <div className="card shadow-sm h-100">
                   <div className="position-relative">
                     <Link to={`/product/${product.id}`}>
-                      <img src={product.image} alt={product.name} className="card-img-top" style={{height: '160px', objectFit: 'cover'}} />
+                      <LazyImage src={product.image} alt={product.name} className="card-img-top" style={{height: '160px', objectFit: 'cover'}} />
                     </Link>
                     <button
                       className="btn btn-sm btn-danger position-absolute top-0 end-0 m-2"
@@ -131,7 +142,7 @@ const MobileWishlistPage = () => {
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}

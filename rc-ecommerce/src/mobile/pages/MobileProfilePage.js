@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../../user/context/AuthContext';
 import { useRecentlyViewed } from '../../user/context/RecentlyViewedContext';
 import MobileHeader from '../components/MobileHeader';
+import LazyImage from '../../components/LazyImage';
 import { getDatabase, ref, onValue } from 'firebase/database';
 
 const MobileProfilePage = () => {
@@ -87,7 +89,6 @@ const MobileProfilePage = () => {
   }
 
   const menuItems = [
-    { icon: 'fa-user', label: 'Edit Profile', link: '/profile', external: false },
     { icon: 'fa-box', label: 'My Orders', link: '/orders', external: false },
     { icon: 'fa-heart', label: 'Wishlist', link: '/wishlist', external: false },
     { icon: 'fa-bell', label: 'Notifications', link: '/notifications', external: false },
@@ -143,7 +144,7 @@ const MobileProfilePage = () => {
               <Link to="/cart" className="d-block text-decoration-none text-dark p-2 rounded hover-bg-light" onClick={() => setSidebarOpen(false)}>
                 <i className="fas fa-shopping-cart text-warning me-3"></i>Cart
               </Link>
-              <Link to="/profile" className="d-block text-decoration-none text-dark p-2 rounded hover-bg-light" onClick={() => setSidebarOpen(false)}>
+              <Link to="/account" className="d-block text-decoration-none text-dark p-2 rounded hover-bg-light" onClick={() => setSidebarOpen(false)}>
                 <i className="fas fa-user text-warning me-3"></i>Account
               </Link>
             </div>
@@ -176,9 +177,7 @@ const MobileProfilePage = () => {
               <div className="ms-3 flex-grow-1">
                 <h6 className="fw-bold mb-1 text-dark" style={{fontSize: '16px'}}>{user.displayName || 'RC Enthusiast'}</h6>
                 <p className="mb-0 text-dark" style={{fontSize: '12px', opacity: 0.8}}>{user.email}</p>
-                <Link to="/profile" className="btn btn-sm btn-dark mt-2" style={{fontSize: '11px', padding: '4px 12px', borderRadius: '20px'}}>
-                  <i className="fas fa-edit me-1"></i>Edit Profile
-                </Link>
+
               </div>
             </div>
             
@@ -261,15 +260,22 @@ const MobileProfilePage = () => {
               <i className="fas fa-history me-2" style={{color: '#ffc107'}}></i>Recently Viewed
             </h6>
             <div className="mobile-scroll d-flex gap-2 pb-2" style={{marginLeft: '-16px', marginRight: '-16px', paddingLeft: '16px', paddingRight: '16px'}}>
-              {recentProducts.map(product => (
+              {recentProducts.map((product, idx) => (
                 <Link key={product.id} to={`/product/${product.id}`} className="text-decoration-none">
-                  <div className="card border shadow-sm" style={{width: '130px', borderRadius: '10px', overflow: 'hidden'}}>
-                    <img src={product.image} alt={product.name} className="card-img-top" style={{height: '100px', objectFit: 'cover'}} />
+                  <motion.div 
+                    className="card border shadow-sm" 
+                    style={{width: '130px', borderRadius: '10px', overflow: 'hidden'}}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    whileHover={{ scale: 1.05 }}
+                  >
+                    <LazyImage src={product.image} alt={product.name} className="card-img-top" style={{height: '100px', objectFit: 'cover'}} />
                     <div className="card-body p-2">
                       <p className="mb-1 text-dark" style={{fontSize: '11px', lineHeight: '1.3', height: '2.6rem', overflow: 'hidden'}}>{product.name}</p>
                       <p className="fw-bold mb-0" style={{fontSize: '13px', color: '#ffc107'}}>₹{product.price?.toLocaleString()}</p>
                     </div>
-                  </div>
+                  </motion.div>
                 </Link>
               ))}
             </div>

@@ -15,6 +15,7 @@ import ReviewManagement from './components/ReviewManagement';
 import Settings from './components/Settings';
 import HomePageDesigner from './components/HomePageDesigner';
 import MobileHomeDesigner from './components/MobileHomeDesigner';
+import MobileHomeDesignerV2 from './components/MobileHomeDesignerV2';
 import PaymentMethodManagement from './components/PaymentMethodManagement';
 import NotificationManager from './components/NotificationManager';
 import TodaysDeals from './components/TodaysDeals';
@@ -120,7 +121,7 @@ const AdminLayout = () => {
             <Route path="/" element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="homepage" element={<HomePageDesigner />} />
-            <Route path="mobile-homepage" element={<MobileHomeDesigner />} />
+            <Route path="mobile-homepage" element={<MobileHomeDesignerV2 />} />
             <Route path="products" element={<ProductManagement />} />
             <Route path="categories" element={<CategoryManagement />} />
             <Route path="orders" element={<OrderManagement />} />

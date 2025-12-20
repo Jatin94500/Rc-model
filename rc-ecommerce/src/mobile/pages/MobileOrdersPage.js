@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../user/context/AuthContext';
 import MobileHeader from '../components/MobileHeader';
 import MobileSidebar from '../components/MobileSidebar';
+import { ProductListSkeleton } from '../../components/ProductSkeleton';
 import { getDatabase, ref, onValue } from 'firebase/database';
 
 const MobileOrdersPage = () => {
@@ -34,8 +36,8 @@ const MobileOrdersPage = () => {
     return (
       <div style={{paddingTop: '50px'}}>
         <MobileHeader title="My Orders" onMenuClick={() => setSidebarOpen(true)} isHomePage={false} />
-        <div className="text-center py-4">
-          <div className="spinner-border text-warning" style={{width: '2rem', height: '2rem'}}></div>
+        <div className="px-2 py-3">
+          <ProductListSkeleton count={4} />
         </div>
       </div>
     );
@@ -67,9 +69,17 @@ const MobileOrdersPage = () => {
             <Link to="/products" className="btn btn-warning btn-sm">Start Shopping</Link>
           </div>
         ) : (
-          filteredOrders.map(order => (
-            <Link key={order.id} to={`/order/${order.id}`} className="text-decoration-none">
-              <div className="card mb-2 shadow-sm">
+          <AnimatePresence>
+            {filteredOrders.map((order, idx) => (
+              <motion.div
+                key={order.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, x: -100 }}
+                transition={{ delay: idx * 0.05 }}
+              >
+                <Link to={`/order/${order.id}`} className="text-decoration-none">
+                  <div className="card mb-2 shadow-sm">
                 <div className="card-body p-2">
                   <div className="d-flex justify-content-between mb-1">
                     <span className="fw-bold" style={{fontSize: '0.85rem'}}>#{order.orderId || order.id.slice(-8)}</span>
@@ -93,9 +103,11 @@ const MobileOrdersPage = () => {
                     <i className="fas fa-chevron-right text-muted" style={{fontSize: '0.8rem'}}></i>
                   </div>
                 </div>
-              </div>
-            </Link>
-          ))
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         )}
       </div>
     </div>

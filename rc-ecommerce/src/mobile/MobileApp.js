@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import MobileLayout from './layouts/MobileLayout';
-import MobileHomePage from './pages/MobileHomePage';
+import MobileHomePageV2 from './pages/MobileHomePageV2';
 import MobileProductsPage from './pages/MobileProductsPage';
 import MobileCartPage from './pages/MobileCartPage';
 import MobileProfilePage from './pages/MobileProfilePage';
@@ -11,6 +11,9 @@ import MobilePaymentPage from './pages/MobilePaymentPage';
 import MobileOrderSuccessPage from './pages/MobileOrderSuccessPage';
 import MobileOrdersPage from './pages/MobileOrdersPage';
 import MobileWishlistPage from './pages/MobileWishlistPage';
+import MobileNotificationsPage from './pages/MobileNotificationsPage';
+import MobileReviewsPage from './pages/MobileReviewsPage';
+import MobileTrackOrderPage from './pages/MobileTrackOrderPage';
 import MobileLoginPage from './pages/MobileLoginPage';
 import MobileRegisterPage from './pages/MobileRegisterPage';
 import ProtectedRoute from '../user/components/ProtectedRoute';
@@ -24,25 +27,26 @@ const MobileApp = () => {
   return (
     <MobileLayout>
       <Routes>
-        <Route path="/" element={<MobileHomePage />} />
+        <Route path="/" element={<MobileHomePageV2 />} />
         <Route path="/products" element={<MobileProductsPage />} />
         <Route path="/product/:id" element={<MobileProductDetailPage />} />
         <Route path="/cart" element={<ProtectedRoute><MobileCartPage /></ProtectedRoute>} />
         <Route path="/checkout" element={<ProtectedRoute><MobileCheckoutPage /></ProtectedRoute>} />
         <Route path="/payment" element={<ProtectedRoute><MobilePaymentPage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><MobileProfilePage /></ProtectedRoute>} />
+        <Route path="/account" element={<ProtectedRoute><MobileProfilePage /></ProtectedRoute>} />
         <Route path="/orders" element={<ProtectedRoute><MobileOrdersPage /></ProtectedRoute>} />
-        <Route path="/order/:id" element={<ProtectedRoute><MobileProfilePage /></ProtectedRoute>} />
+        <Route path="/order/:id" element={<ProtectedRoute><MobileOrdersPage /></ProtectedRoute>} />
         <Route path="/order-success/:orderId" element={<ProtectedRoute><MobileOrderSuccessPage /></ProtectedRoute>} />
         <Route path="/wishlist" element={<MobileWishlistPage />} />
-        <Route path="/notifications" element={<ProtectedRoute><MobileProfilePage /></ProtectedRoute>} />
-        <Route path="/track-order" element={<MobileProfilePage />} />
-        <Route path="/track/:orderId" element={<MobileProfilePage />} />
-        <Route path="/reviews" element={<ProtectedRoute><MobileProfilePage /></ProtectedRoute>} />
-        <Route path="/contact" element={<MobileHomePage />} />
-        <Route path="/about" element={<MobileHomePage />} />
-        <Route path="/faq" element={<MobileHomePage />} />
-        <Route path="/shipping" element={<MobileHomePage />} />
+        <Route path="/notifications" element={<ProtectedRoute><MobileNotificationsPage /></ProtectedRoute>} />
+        <Route path="/track-order" element={<MobileTrackOrderPage />} />
+        <Route path="/track/:orderId" element={<MobileTrackOrderPage />} />
+        <Route path="/reviews" element={<ProtectedRoute><MobileReviewsPage /></ProtectedRoute>} />
+        <Route path="/contact" element={<MobileHomePageV2 />} />
+        <Route path="/about" element={<MobileHomePageV2 />} />
+        <Route path="/faq" element={<MobileHomePageV2 />} />
+        <Route path="/shipping" element={<MobileHomePageV2 />} />
         <Route path="/login" element={<MobileLoginPage />} />
         <Route path="/register" element={<MobileRegisterPage />} />
       </Routes>

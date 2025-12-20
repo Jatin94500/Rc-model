@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../user/context/CartContext';
 import { useAuth } from '../../user/context/AuthContext';
+import MobileSearchSheet from './MobileSearchSheet';
 
 const MobileHeader = ({ title, showBack = false, actions = [], onMenuClick, isHomePage = false }) => {
   const navigate = useNavigate();
   const { cartItems } = useCart();
   const { user } = useAuth();
+  const [showSearch, setShowSearch] = useState(false);
 
   return (
     <div className="bg-dark text-white shadow-sm" style={{position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1025}}>
@@ -43,6 +45,17 @@ const MobileHeader = ({ title, showBack = false, actions = [], onMenuClick, isHo
             </button>
           ))}
           <button 
+            className="btn btn-link text-white p-1" 
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowSearch(true);
+            }} 
+            style={{fontSize: '1.1rem'}}
+          >
+            <i className="fas fa-search"></i>
+          </button>
+          <button 
             className="btn btn-link text-white p-1 position-relative" 
             onClick={(e) => {
               e.preventDefault();
@@ -60,17 +73,14 @@ const MobileHeader = ({ title, showBack = false, actions = [], onMenuClick, isHo
           </button>
           <button 
             className="btn btn-link text-white p-1" 
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              navigate(user ? '/profile' : '/login');
-            }} 
+            onClick={() => navigate(user ? '/account' : '/login')}
             style={{fontSize: '1.1rem'}}
           >
             <i className="fas fa-user"></i>
           </button>
         </div>
       </div>
+      <MobileSearchSheet isOpen={showSearch} onClose={() => setShowSearch(false)} />
     </div>
   );
 };

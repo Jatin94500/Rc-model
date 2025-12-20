@@ -1,8 +1,65 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { useCart } from '../../user/context/CartContext';
 import OffersSection from '../../user/components/OffersSection';
 import MobileHeader from '../components/MobileHeader';
+import LazyImage from '../../components/LazyImage';
+import { showSuccess } from '../../utils/toastNotification';
+
+const CartItem = ({ item, updateQuantity, removeFromCart }) => {
+  const x = useMotionValue(0);
+  const opacity = useTransform(x, [-100, 0], [0, 1]);
+  
+  const handleDragEnd = (event, info) => {
+    if (info.offset.x < -100) {
+      removeFromCart(item.productId);
+      showSuccess('Removed from cart');
+    }
+  };
+
+  return (
+    <motion.div
+      drag="x"
+      dragConstraints={{ left: -150, right: 0 }}
+      dragElastic={0.2}
+      onDragEnd={handleDragEnd}
+      style={{ x, opacity }}
+      className="card mb-2 shadow-sm mobile-card"
+    >
+      <div className="card-body p-2">
+        <div className="row g-2">
+          <div className="col-4">
+            <LazyImage src={item.image} alt={item.name} className="img-fluid rounded" style={{height: '100px', objectFit: 'cover'}} />
+          </div>
+          <div className="col-8">
+            <h6 className="fw-bold mb-1" style={{fontSize: '0.85rem', lineHeight: '1.2'}}>{item.name}</h6>
+            <p className="text-warning fw-bold mb-2" style={{fontSize: '0.95rem'}}>₹{(item.price || 0).toLocaleString()}</p>
+            
+            <div className="d-flex align-items-center justify-content-between">
+              <div className="btn-group btn-group-sm">
+                <button className="btn btn-outline-dark" onClick={() => updateQuantity(item.productId, item.quantity - 1)}>
+                  <i className="fas fa-minus"></i>
+                </button>
+                <button className="btn btn-outline-dark" disabled>{item.quantity}</button>
+                <button className="btn btn-outline-dark" onClick={() => updateQuantity(item.productId, item.quantity + 1)}>
+                  <i className="fas fa-plus"></i>
+                </button>
+              </div>
+              <button className="btn btn-sm btn-outline-danger" onClick={() => { removeFromCart(item.productId); showSuccess('Removed from cart'); }}>
+                <i className="fas fa-trash"></i>
+              </button>
+            </div>
+            
+            <p className="mb-0 mt-2 fw-bold" style={{fontSize: '0.85rem'}}>
+              Total: ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString()}
+            </p>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 const MobileCartPage = () => {
   const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart();
@@ -72,39 +129,9 @@ const MobileCartPage = () => {
 
       {/* Cart Items */}
       <div className="px-2 py-3">
+        <small className="text-muted d-block mb-2"><i className="fas fa-hand-point-left me-1"></i>Swipe left to remove</small>
         {cartItems.map((item) => (
-          <div key={item.productId} className="card mb-2 shadow-sm mobile-card">
-            <div className="card-body p-2">
-              <div className="row g-2">
-                <div className="col-4">
-                  <img src={item.image} alt={item.name} className="img-fluid rounded" style={{height: '100px', objectFit: 'cover'}} />
-                </div>
-                <div className="col-8">
-                  <h6 className="fw-bold mb-1" style={{fontSize: '0.85rem', lineHeight: '1.2'}}>{item.name}</h6>
-                  <p className="text-warning fw-bold mb-2" style={{fontSize: '0.95rem'}}>₹{(item.price || 0).toLocaleString()}</p>
-                  
-                  <div className="d-flex align-items-center justify-content-between">
-                    <div className="btn-group btn-group-sm">
-                      <button className="btn btn-outline-dark" onClick={() => updateQuantity(item.productId, item.quantity - 1)}>
-                        <i className="fas fa-minus"></i>
-                      </button>
-                      <button className="btn btn-outline-dark" disabled>{item.quantity}</button>
-                      <button className="btn btn-outline-dark" onClick={() => updateQuantity(item.productId, item.quantity + 1)}>
-                        <i className="fas fa-plus"></i>
-                      </button>
-                    </div>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => removeFromCart(item.productId)}>
-                      <i className="fas fa-trash"></i>
-                    </button>
-                  </div>
-                  
-                  <p className="mb-0 mt-2 fw-bold" style={{fontSize: '0.85rem'}}>
-                    Total: ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <CartItem key={item.productId} item={item} updateQuantity={updateQuantity} removeFromCart={removeFromCart} />
         ))}
       </div>
 

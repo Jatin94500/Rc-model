@@ -4,6 +4,8 @@ import { useCart } from '../../user/context/CartContext';
 import { useAuth } from '../../user/context/AuthContext';
 import MobileHeader from '../components/MobileHeader';
 import MobileProductCard from '../components/MobileProductCard';
+import { ProductListSkeleton } from '../../components/ProductSkeleton';
+import { searchProducts } from '../../utils/search';
 import toast from '../../utils/toast';
 
 const MobileProductsPage = () => {
@@ -17,10 +19,10 @@ const MobileProductsPage = () => {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
   const [sortBy, setSortBy] = useState('default');
-  const [showSearch, setShowSearch] = useState(false);
+
   const [showSort, setShowSort] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+
   const [priceRange, setPriceRange] = useState([0, 50000]);
   const [showDiscountOnly, setShowDiscountOnly] = useState(false);
   const [showInStockOnly, setShowInStockOnly] = useState(false);
@@ -59,13 +61,6 @@ const MobileProductsPage = () => {
       filtered = filtered.filter(p => p.category === selectedCategory);
     }
     
-    if (searchQuery) {
-      filtered = filtered.filter(p => 
-        p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.description?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-    
     filtered = filtered.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
     
     if (showDiscountOnly) {
@@ -94,7 +89,7 @@ const MobileProductsPage = () => {
     }
     
     setProducts(filtered);
-  }, [allProducts, selectedCategory, sortBy, searchQuery]);
+  }, [allProducts, selectedCategory, sortBy]);
 
   const handleAddToCart = async (product) => {
     if (!user) {
@@ -137,16 +132,9 @@ const MobileProductsPage = () => {
         </>
       )}
 
-      {/* Search & Filter Bar */}
+      {/* Filter Bar */}
       <div className="bg-dark py-2" style={{position: 'fixed', top: '60px', left: 0, right: 0, zIndex: 1020}}>
         <div className="px-2 d-flex gap-2">
-          <button 
-            className={`btn btn-sm ${showSearch ? 'btn-warning text-dark' : 'btn-outline-warning text-white'}`}
-            onClick={() => setShowSearch(!showSearch)}
-            style={{minWidth: '45px'}}
-          >
-            <i className="fas fa-search"></i>
-          </button>
           <button 
             className={`btn btn-sm ${showFilters ? 'btn-warning text-dark' : 'btn-outline-warning text-white'}`}
             onClick={() => setShowFilters(!showFilters)}
@@ -173,33 +161,6 @@ const MobileProductsPage = () => {
           </button>
         </div>
       </div>
-
-      {/* Search Dropdown */}
-      {showSearch && (
-        <div className="bg-white p-2 shadow-sm border-bottom">
-          <div className="input-group">
-            <span className="input-group-text bg-warning border-warning">
-              <i className="fas fa-search text-dark"></i>
-            </span>
-            <input 
-              type="text" 
-              className="form-control border-warning" 
-              placeholder="Search products..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              autoFocus
-            />
-            {searchQuery && (
-              <button 
-                className="btn btn-outline-secondary" 
-                onClick={() => setSearchQuery('')}
-              >
-                <i className="fas fa-times"></i>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Filters Dropdown */}
       {showFilters && (
@@ -339,17 +300,7 @@ const MobileProductsPage = () => {
         
         <div className={viewMode === 'grid' ? 'row g-2' : 'd-flex flex-column gap-2'}>
           {loading ? (
-            [...Array(6)].map((_, i) => (
-              <div key={i} className="col-6">
-                <div className="card border-0 shadow-sm">
-                  <div className="skeleton" style={{height: '150px'}}></div>
-                  <div className="card-body p-2">
-                    <div className="skeleton rounded mb-2" style={{height: '15px'}}></div>
-                    <div className="skeleton rounded" style={{height: '20px', width: '60%'}}></div>
-                  </div>
-                </div>
-              </div>
-            ))
+            <ProductListSkeleton count={6} />
           ) : products.length > 0 ? (
             products.map((product, index) => (
               <div key={product._id} className="col-6">

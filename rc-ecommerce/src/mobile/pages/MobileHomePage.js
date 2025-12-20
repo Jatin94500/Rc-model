@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../user/context/CartContext';
 import { useAuth } from '../../user/context/AuthContext';
 import MobileHeader from '../components/MobileHeader';
+import MobileProductCard from '../components/MobileProductCard';
 import AuthSheet from '../components/AuthSheet';
 import toast from '../../utils/toast';
 
@@ -266,33 +267,10 @@ const MobileHomePage = () => {
             </h6>
             <Link to="/products?sort=deals" className="text-warning fw-bold" style={{fontSize: '0.8rem'}}>View All <i className="fas fa-arrow-right ms-1"></i></Link>
           </div>
-          <div className="d-flex gap-3 pb-2" style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
-            {getDeals().map((product) => (
-              <div key={product.id} style={{minWidth: '150px', flex: '0 0 150px'}}>
-                <Link to={`/product/${product.id}`} className="text-decoration-none">
-                  <div className="rounded-3 shadow-sm overflow-hidden" style={{background: '#fff', border: '1px solid #f0f0f0'}}>
-                    <div className="position-relative">
-                      <img src={product.image} alt={product.name} style={{width: '100%', height: '150px', objectFit: 'cover'}} />
-                      {product.discount > 0 && (
-                        <span className="position-absolute top-0 start-0 m-2 badge bg-danger">{product.discount}% OFF</span>
-                      )}
-                    </div>
-                    <div className="p-2">
-                      <p className="mb-1 text-dark fw-semibold" style={{fontSize: '0.75rem', lineHeight: '1.2', height: '32px', overflow: 'hidden'}}>{product.name.substring(0, 45)}</p>
-                      <div className="d-flex align-items-center gap-1">
-                        <span className="fw-bold text-success">₹{product.price?.toLocaleString()}</span>
-                        {product.originalPrice && (
-                          <small className="text-muted text-decoration-line-through" style={{fontSize: '0.65rem'}}>₹{product.originalPrice?.toLocaleString()}</small>
-                        )}
-                      </div>
-                      <div className="d-flex align-items-center mt-1">
-                        <span className="badge bg-warning text-dark" style={{fontSize: '0.6rem'}}>
-                          <i className="fas fa-star"></i> {product.rating || 4.5}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
+          <div className="d-flex gap-2 pb-2" style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
+            {getDeals().map((product, idx) => (
+              <div key={product.id} style={{minWidth: '160px', flex: '0 0 160px'}}>
+                <MobileProductCard product={product} onAddToCart={handleAddToCart} index={idx} />
               </div>
             ))}
           </div>
@@ -309,34 +287,9 @@ const MobileHomePage = () => {
             <Link to="/products?filter=featured" className="text-warning fw-bold" style={{fontSize: '0.8rem'}}>View All <i className="fas fa-arrow-right ms-1"></i></Link>
           </div>
           <div className="row g-2">
-            {getFeaturedProducts().map((product) => (
+            {getFeaturedProducts().map((product, idx) => (
               <div key={product.id} className="col-6">
-                <Link to={`/product/${product.id}`} className="text-decoration-none">
-                  <div className="rounded-3 shadow-sm overflow-hidden" style={{background: '#fff', border: '1px solid #f0f0f0'}}>
-                    <div className="position-relative">
-                      <img src={product.image || product.images?.[0]} alt={product.name} style={{width: '100%', height: '160px', objectFit: 'cover'}} />
-                      {product.featured && (
-                        <span className="position-absolute top-0 end-0 m-2 badge bg-warning text-dark"><i className="fas fa-star"></i></span>
-                      )}
-                    </div>
-                    <div className="p-2">
-                      <p className="mb-1 text-dark fw-semibold" style={{fontSize: '0.75rem', lineHeight: '1.2', height: '32px', overflow: 'hidden'}}>{product.name}</p>
-                      <div className="d-flex align-items-center justify-content-between">
-                        <span className="fw-bold text-success">₹{product.price?.toLocaleString()}</span>
-                        <button 
-                          className="btn btn-sm btn-warning" 
-                          style={{fontSize: '0.7rem', padding: '0.2rem 0.5rem'}}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleAddToCart(product);
-                          }}
-                        >
-                          <i className="fas fa-cart-plus"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
+                <MobileProductCard product={product} onAddToCart={handleAddToCart} index={idx} />
               </div>
             ))}
           </div>
@@ -356,29 +309,9 @@ const MobileHomePage = () => {
               <Link to={`/products?category=${category.slug}`} className="text-warning fw-bold" style={{fontSize: '0.8rem'}}>View All <i className="fas fa-arrow-right ms-1"></i></Link>
             </div>
             <div className="row g-2">
-              {categoryProducts.map((product) => (
+              {categoryProducts.map((product, idx) => (
                 <div key={product.id} className="col-6">
-                  <Link to={`/product/${product.id}`} className="text-decoration-none">
-                    <div className="rounded-3 shadow-sm overflow-hidden" style={{background: '#fff', border: '1px solid #f0f0f0'}}>
-                      <img src={product.image || product.images?.[0]} alt={product.name} style={{width: '100%', height: '160px', objectFit: 'cover'}} />
-                      <div className="p-2">
-                        <p className="mb-1 text-dark fw-semibold" style={{fontSize: '0.75rem', lineHeight: '1.2', height: '32px', overflow: 'hidden'}}>{product.name}</p>
-                        <div className="d-flex align-items-center justify-content-between">
-                          <span className="fw-bold text-success">₹{product.price?.toLocaleString()}</span>
-                          <button 
-                            className="btn btn-sm btn-warning" 
-                            style={{fontSize: '0.7rem', padding: '0.2rem 0.5rem'}}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handleAddToCart(product);
-                            }}
-                          >
-                            <i className="fas fa-cart-plus"></i>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
+                  <MobileProductCard product={product} onAddToCart={handleAddToCart} index={idx} />
                 </div>
               ))}
             </div>
@@ -447,7 +380,7 @@ const MobileHomePage = () => {
               </Link>
             </div>
             <div className="col-6">
-              <Link to="/profile" className="d-block text-center p-3 rounded-3 text-decoration-none" style={{background: '#f8f9fa'}}>
+              <Link to="/account" className="d-block text-center p-3 rounded-3 text-decoration-none" style={{background: '#f8f9fa'}}>
                 <i className="fas fa-user text-warning fs-4 mb-2"></i>
                 <p className="mb-0 small fw-semibold text-dark">Profile</p>
               </Link>

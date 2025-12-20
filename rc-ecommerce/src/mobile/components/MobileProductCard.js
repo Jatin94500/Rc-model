@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import LazyImage from '../../components/LazyImage';
+import { trackAddToCart } from '../../utils/analytics';
 
 const MobileProductCard = ({ product, onAddToCart, index = 0 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -10,11 +13,19 @@ const MobileProductCard = ({ product, onAddToCart, index = 0 }) => {
     e.preventDefault();
     setAdding(true);
     await onAddToCart(product);
+    trackAddToCart(product);
     setAdding(false);
   };
 
   return (
-    <div className="mobile-card" style={{animation: `fadeInUp 0.5s ease ${index * 0.05}s both`}}>
+    <motion.div 
+      className="mobile-card"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05, duration: 0.3 }}
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+    >
       <div className="card h-100 border-0 shadow-sm" style={{borderRadius: '12px', overflow: 'hidden'}}>
         {discount > 0 && product.originalPrice > product.price && (
           <span className="position-absolute top-0 start-0 m-2 badge bg-danger shadow-sm" style={{fontSize: '0.65rem', zIndex: 1, borderRadius: '8px'}}>
@@ -28,12 +39,11 @@ const MobileProductCard = ({ product, onAddToCart, index = 0 }) => {
         )}
         <Link to={`/product/${product._id}`}>
           <div style={{position: 'relative', height: '150px', background: '#f0f0f0'}}>
-            <img 
+            <LazyImage
               src={product.images?.[0]} 
               alt={product.name} 
-              className={`w-100 h-100 ${imageLoaded ? '' : 'skeleton'}`}
-              style={{objectFit: 'cover', transition: 'opacity 0.3s'}}
-              onLoad={() => setImageLoaded(true)}
+              className="w-100 h-100"
+              style={{objectFit: 'cover'}}
             />
           </div>
         </Link>
@@ -75,7 +85,7 @@ const MobileProductCard = ({ product, onAddToCart, index = 0 }) => {
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

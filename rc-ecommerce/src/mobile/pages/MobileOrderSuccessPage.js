@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import MobileHeader from '../components/MobileHeader';
+import OrderConfetti from '../../components/OrderConfetti';
+import OrderQRCode from '../../components/OrderQRCode';
+import { trackPurchase } from '../../utils/analytics';
 import api from '../../utils/api';
 
 const MobileOrderSuccessPage = () => {
@@ -18,6 +21,7 @@ const MobileOrderSuccessPage = () => {
         const res = await api.get(`/orders/${orderId}`, { headers: { Authorization: `Bearer ${token}` } });
         if (res.data.success) {
           setOrder(res.data.data);
+          trackPurchase(res.data.data.orderId, res.data.data.summary?.total, res.data.data.items);
           fetchSuggestions(res.data.data);
         }
       } catch (err) {
@@ -63,6 +67,7 @@ const MobileOrderSuccessPage = () => {
 
   return (
     <div style={{paddingTop: '60px', minHeight: '100vh', background: '#f8f9fa', paddingBottom: '20px'}}>
+      <OrderConfetti show={true} />
       <MobileHeader title="Order Success" onMenuClick={() => setSidebarOpen(true)} isHomePage />
       
       {sidebarOpen && (
@@ -211,6 +216,11 @@ const MobileOrderSuccessPage = () => {
             {/* Email Alert */}
             <div className="alert border-0 mb-3" style={{background: '#d1ecf1', borderRadius: '12px', padding: '12px'}}>
               <small style={{color: '#0c5460', fontSize: '12px'}}><i className="fas fa-envelope me-1"></i>Confirmation sent to <strong>{order.shipping?.email}</strong></small>
+            </div>
+
+            {/* QR Code */}
+            <div className="mb-3">
+              <OrderQRCode orderId={order.orderId || order.id} />
             </div>
           </>
         )}

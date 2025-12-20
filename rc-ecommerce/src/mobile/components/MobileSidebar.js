@@ -30,7 +30,7 @@ const MobileSidebar = ({ isOpen, onClose }) => {
           <Link to="/wishlist" className="d-block text-decoration-none text-dark p-2 rounded mb-1" onClick={onClose} style={{fontSize: '0.9rem'}}>
             <i className="fas fa-heart text-warning me-2" style={{width: '20px'}}></i>Wishlist
           </Link>
-          <Link to="/profile" className="d-block text-decoration-none text-dark p-2 rounded mb-1" onClick={onClose} style={{fontSize: '0.9rem'}}>
+          <Link to="/account" className="d-block text-decoration-none text-dark p-2 rounded mb-1" onClick={onClose} style={{fontSize: '0.9rem'}}>
             <i className="fas fa-user text-warning me-2" style={{width: '20px'}}></i>Account
           </Link>
         </div>
