@@ -8,6 +8,8 @@ const ReviewManagement = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('reviews');
   const [answerText, setAnswerText] = useState({});
+  const [filter, setFilter] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
   const { token } = useAuth();
 
   useEffect(() => {
@@ -50,11 +52,22 @@ const ReviewManagement = () => {
   };
 
   const deleteReview = async (reviewId) => {
+    if (!window.confirm('Delete this review?')) return;
     try {
       await reviewAPI.delete(reviewId, token);
       setReviews(reviews.filter(review => (review.id || review._id) !== reviewId));
     } catch (error) {
       console.error('Error deleting review:', error);
+    }
+  };
+
+  const deleteQuestion = async (qnaId) => {
+    if (!window.confirm('Delete this question?')) return;
+    try {
+      await qnaAPI.delete(qnaId, token);
+      setQnaList(qnaList.filter(qna => (qna.id || qna._id) !== qnaId));
+    } catch (error) {
+      console.error('Error deleting question:', error);
     }
   };
 
@@ -77,6 +90,39 @@ const ReviewManagement = () => {
     <div className="review-management">
       <h2 className="mb-4">Review & Q&A Management</h2>
 
+      <div className="card mb-4">
+        <div className="card-body">
+          <div className="row g-3">
+            <div className="col-md-6">
+              <input 
+                type="text" 
+                className="form-control" 
+                placeholder="Search..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="col-md-6">
+              <select className="form-select" value={filter} onChange={(e) => setFilter(e.target.value)}>
+                {activeTab === 'reviews' ? (
+                  <>
+                    <option value="all">All Ratings</option>
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="all">All</option>
+                    <option value="pending">Pending</option>
+                    <option value="answered">Answered</option>
+                  </>
+                )}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <ul className="nav nav-tabs mb-4">
         <li className="nav-item">
           <button 
@@ -98,7 +144,7 @@ const ReviewManagement = () => {
 
       {activeTab === 'reviews' && (
         <div className="reviews-tab">
-          {reviews.length === 0 ? (
+          {reviews.filter(r => filter === 'all' || r.rating === parseInt(filter)).filter(r => !searchTerm || r.comment?.toLowerCase().includes(searchTerm.toLowerCase())).length === 0 ? (
             <div className="text-center py-5 text-muted">
               <i className="fas fa-star fs-1 mb-3"></i>
               <p>No reviews yet</p>
@@ -117,7 +163,7 @@ const ReviewManagement = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {reviews.map((review) => (
+                  {reviews.filter(r => filter === 'all' || r.rating === parseInt(filter)).filter(r => !searchTerm || r.comment?.toLowerCase().includes(searchTerm.toLowerCase())).map((review) => (
                     <tr key={review.id || review._id}>
                       <td>
                         <div className="fw-bold">{review.productName || 'Product'}</div>
@@ -157,14 +203,14 @@ const ReviewManagement = () => {
 
       {activeTab === 'qna' && (
         <div className="qna-tab">
-          {qnaList.length === 0 ? (
+          {qnaList.filter(q => filter === 'all' || (filter === 'pending' && !q.answer) || (filter === 'answered' && q.answer)).filter(q => !searchTerm || q.question?.toLowerCase().includes(searchTerm.toLowerCase())).length === 0 ? (
             <div className="text-center py-5 text-muted">
               <i className="fas fa-question-circle fs-1 mb-3"></i>
               <p>No questions yet</p>
             </div>
           ) : (
             <div className="qna-list">
-              {qnaList.map((qna) => {
+              {qnaList.filter(q => filter === 'all' || (filter === 'pending' && !q.answer) || (filter === 'answered' && q.answer)).filter(q => !searchTerm || q.question?.toLowerCase().includes(searchTerm.toLowerCase())).map((qna) => {
                 const qnaId = qna.id || qna._id;
                 return (
                   <div key={qnaId} className="card mb-3">
@@ -186,12 +232,15 @@ const ReviewManagement = () => {
                       </div>
 
                       {qna.answer ? (
-                        <div className="bg-light p-3 rounded">
-                          <strong>A:</strong> {qna.answer}
-                          <br />
-                          <small className="text-muted">
-                            Answered on {formatDate(qna.answeredAt)}
-                          </small>
+                        <div>
+                          <div className="bg-light p-3 rounded mb-2">
+                            <strong>A:</strong> {qna.answer}
+                            <br />
+                            <small className="text-muted">Answered on {formatDate(qna.answeredAt)}</small>
+                          </div>
+                          <button className="btn btn-sm btn-outline-danger" onClick={() => deleteQuestion(qnaId)}>
+                            <i className="fas fa-trash"></i> Delete
+                          </button>
                         </div>
                       ) : (
                         <div className="answer-form">

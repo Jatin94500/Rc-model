@@ -1,10 +1,10 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { initAnalytics, trackPageView } from './utils/analytics';
 import { AnimatePresence } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 import NProgress from './utils/nprogress';
+import { initGA, logPageView } from './utils/analytics';
 import AppLoader from './components/AppLoader';
 import AnnouncementBanner from './user/components/AnnouncementBanner';
 import ScrollToTop from './user/components/ScrollToTop';
@@ -59,6 +59,7 @@ import OrderTracking from './user/pages/OrderTracking';
 import NotificationsPage from './user/pages/NotificationsPage';
 import ReviewsPage from './user/pages/ReviewsPage';
 import DashboardPage from './user/pages/DashboardPage';
+import SearchResultsPage from './user/pages/SearchResultsPage';
 import AdminDashboard from './admin/components/Dashboard';
 import ProductManagement from './admin/components/ProductManagement';
 import OrderManagement from './admin/components/OrderManagement';
@@ -85,7 +86,7 @@ const AppContent = () => {
   
   useEffect(() => {
     NProgress.start();
-    trackPageView(location.pathname);
+    logPageView(location.pathname);
     NProgress.done();
   }, [location]);
   
@@ -97,7 +98,7 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    initAnalytics();
+    initGA();
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', handleResize);
     
@@ -141,6 +142,7 @@ function App() {
                                   <main className="flex-grow-1">
                                     <Routes>
                                       <Route path="/" element={<Home />} />
+                                      <Route path="/search" element={<SearchResultsPage />} />
                                       <Route path="/products" element={<Products />} />
                                       <Route path="/category/:category" element={<CategoryPage />} />
                                       <Route path="/category/:category/:subcategory" element={<CategoryPage />} />

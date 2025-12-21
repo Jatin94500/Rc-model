@@ -5,6 +5,7 @@ const bodyParser = require('body-parser');
 
 const { verifyToken } = require('./src/middleware/auth');
 const errorHandler = require('./src/middleware/errorHandler');
+const { rateLimit } = require('./src/middleware/rateLimit');
 
 const authRoutes = require('./src/routes/auth');
 const productRoutes = require('./src/routes/products');
@@ -51,6 +52,7 @@ app.use((req, res, next) => {
 app.use(cors({ origin: true, credentials: true }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(rateLimit({ windowMs: 60000, max: 100 }));
 app.use(verifyToken);
 
 app.get('/health', (req, res) => {
@@ -79,7 +81,7 @@ app.use('/qna', qnaRoutes);
 app.use('/users', userRoutes);
 app.use('/coupons', couponRoutes);
 app.use('/upload', uploadRoutes);
-app.use('/payment', paymentRoutes);
+app.use('/payment', rateLimit({ windowMs: 60000, max: 20 }), paymentRoutes);
 app.use('/analytics', analyticsRoutes);
 app.use('/notifications', notificationRoutes);
 app.use('/inventory', inventoryRoutes);

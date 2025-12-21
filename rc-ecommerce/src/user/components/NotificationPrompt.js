@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { requestNotificationPermission, onMessageListener } from '../../utils/fcm';
+import toast from '../../utils/toast';
 
 const NotificationPrompt = () => {
   const { user } = useAuth();
@@ -11,34 +13,31 @@ const NotificationPrompt = () => {
     const lastShown = localStorage.getItem('notificationPromptLastShown');
     const now = Date.now();
     
-    // Show if: not dismissed, permission not granted, and (never shown OR shown >7 days ago)
     if (!dismissed && permission === 'default' && (!lastShown || now - parseInt(lastShown) > 7 * 24 * 60 * 60 * 1000)) {
-      setTimeout(() => setShow(true), 3000); // Show after 3 seconds
+      setTimeout(() => setShow(true), 3000);
     }
+    
+    // Listen for foreground messages
+    onMessageListener().then(payload => {
+      toast.success(`${payload.notification.title}: ${payload.notification.body}`);
+    }).catch(err => console.log('Message listener error:', err));
   }, [permission]);
 
   const requestPermission = async () => {
     try {
-      const result = await Notification.requestPermission();
-      setPermission(result);
+      const token = await requestNotificationPermission(user);
       
-      if (result === 'granted') {
-        new Notification('🎉 Notifications Enabled!', {
-          body: 'You\'ll now receive updates about offers, deals, and order status.',
-          icon: '/assets/logo1.svg',
-          badge: '/assets/logo1.svg'
-        });
-        
-        // Subscribe to topics (if using FCM)
-        if (user) {
-          localStorage.setItem('notificationsEnabled', 'true');
-        }
+      if (token) {
+        setPermission('granted');
+        toast.success('🎉 Notifications enabled! You\'ll receive updates about offers and orders.');
+        localStorage.setItem('notificationsEnabled', 'true');
       }
       
       setShow(false);
       localStorage.setItem('notificationPromptLastShown', Date.now().toString());
     } catch (error) {
       console.error('Notification permission error:', error);
+      toast.error('Failed to enable notifications');
     }
   };
 

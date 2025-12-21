@@ -33,6 +33,7 @@ const MobileProductDetailPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     const fetchProduct = async () => {
       try {
         const { getDatabase, ref, get } = await import('firebase/database');
@@ -328,7 +329,7 @@ const MobileProductDetailPage = () => {
               onChange={(e) => setPincode(e.target.value)}
               maxLength="6"
             />
-            <button className="btn btn-warning" onClick={async () => {
+            <button className="btn btn-warning text-dark fw-bold" onClick={async () => {
               if (pincode.length !== 6) {
                 toast.error('Enter valid 6-digit pincode');
                 return;
@@ -587,7 +588,7 @@ const MobileProductDetailPage = () => {
             {adding ? <i className="fas fa-spinner fa-spin"></i> : product.stock === 0 ? 'Out of Stock' : <><i className="fas fa-cart-plus me-1"></i>Add to Cart</>}
           </button>
           <button 
-            className="btn btn-warning flex-grow-1 fw-bold py-2" 
+            className="btn btn-warning flex-grow-1 fw-bold py-2 text-dark" 
             onClick={() => {
               handleAddToCart();
               setTimeout(() => navigate('/checkout'), 500);

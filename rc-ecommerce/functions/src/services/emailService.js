@@ -132,111 +132,155 @@ const generateInvoiceHTML = (orderData) => {
 };
 
 const generateEmailHTML = (orderData) => {
-  const itemsHtml = orderData.items.map(item => `
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px; ${orderData.items.indexOf(item) > 0 ? 'border-top: 1px solid #e7e7e7; padding-top: 15px;' : ''}">
-      <tr>
-        <td width="30%" align="center" style="padding-right: 15px;">
-          <img src="${item.image || 'https://via.placeholder.com/100x100?text=Product'}" alt="${item.name}" style="width: 100%; max-width: 100px; height: auto;">
-        </td>
-        <td width="50%" style="padding: 0 15px;">
-          <p style="margin: 0 0 5px 0; font-weight: bold; font-size: 14px;">${item.name}</p>
-          <p style="margin: 0; font-size: 12px; color: #666;">Quantity: ${item.quantity}</p>
-        </td>
-        <td width="20%" align="right" style="font-weight: bold; font-size: 14px;">₹${(item.price * item.quantity).toFixed(2)}</td>
-      </tr>
-    </table>
-  `).join('');
-
   return `
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style type="text/css">
-    @media only screen and (max-width: 620px) {
-      .u-row-container { max-width: 100% !important; padding-left: 0px !important; padding-right: 0px !important; }
-      .u-row { width: 100% !important; }
-      .u-col { display: block !important; width: 100% !important; min-width: 320px !important; }
+  <style>
+    body { margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f4f4f4; }
+    .container { max-width: 650px; margin: 0 auto; background: #fff; }
+    .header { background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); padding: 40px 20px; text-align: center; }
+    .header h1 { margin: 0; font-size: 36px; color: #000; letter-spacing: 2px; }
+    .header p { margin: 10px 0 0; color: #333; font-size: 14px; }
+    .success-badge { background: #4caf50; color: #fff; padding: 15px; text-align: center; font-size: 18px; font-weight: bold; }
+    .content { padding: 30px; }
+    .order-box { background: #fff9e6; border-left: 5px solid #ffc107; padding: 20px; margin: 20px 0; }
+    .order-box p { margin: 8px 0; font-size: 14px; color: #333; }
+    .order-box strong { color: #000; }
+    .section-title { font-size: 20px; color: #000; margin: 30px 0 15px; padding-bottom: 10px; border-bottom: 3px solid #ffc107; }
+    .product-item { display: table; width: 100%; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #e0e0e0; }
+    .product-img { display: table-cell; width: 100px; vertical-align: top; }
+    .product-img img { width: 90px; height: 90px; object-fit: cover; border-radius: 8px; border: 2px solid #ffc107; }
+    .product-details { display: table-cell; padding-left: 15px; vertical-align: top; }
+    .product-details h4 { margin: 0 0 8px; font-size: 16px; color: #000; }
+    .product-details p { margin: 5px 0; font-size: 13px; color: #666; }
+    .product-price { display: table-cell; width: 100px; text-align: right; vertical-align: top; font-size: 16px; font-weight: bold; color: #000; }
+    .summary-table { width: 100%; margin: 20px 0; }
+    .summary-table td { padding: 10px 0; font-size: 14px; }
+    .summary-table .label { color: #666; }
+    .summary-table .value { text-align: right; font-weight: bold; color: #000; }
+    .summary-table .total-row { background: #ffc107; font-size: 18px; }
+    .summary-table .total-row td { padding: 15px 10px; color: #000; font-weight: bold; }
+    .address-box { background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    .address-box h4 { margin: 0 0 10px; font-size: 16px; color: #000; }
+    .address-box p { margin: 5px 0; font-size: 14px; color: #333; line-height: 1.6; }
+    .footer { background: #000; color: #ffc107; padding: 30px; text-align: center; }
+    .footer p { margin: 5px 0; font-size: 13px; }
+    .footer .social { margin: 15px 0; }
+    .footer .social a { color: #ffc107; text-decoration: none; margin: 0 10px; }
+    .btn { display: inline-block; padding: 15px 40px; background: #ffc107; color: #000; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 20px 0; }
+    @media only screen and (max-width: 600px) {
+      .product-item { display: block; }
+      .product-img, .product-details, .product-price { display: block; width: 100%; text-align: left; padding: 10px 0; }
     }
-    body { margin: 0; padding: 0; }
-    table, td, tr { border-collapse: collapse; vertical-align: top; }
-    .btn { display: inline-block; padding: 12px 30px; background-color: #ffc107; color: #000; text-decoration: none; border-radius: 4px; font-weight: bold; }
   </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f5f5f5;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f5;">
-    <tr>
-      <td align="center" style="padding: 20px;">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border: 2px solid #ffc107;">
-          <tr>
-            <td align="center" style="padding: 30px; background-color: #ffc107;">
-              <h1 style="margin: 0; font-size: 28px;"><span style="color: #000;">WING</span> <span style="color: #000;">HOBBIES</span></h1>
-              <p style="margin: 5px 0 0 0; color: #333; font-size: 14px;">Your RC Adventure Starts Here</p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 30px 20px; background-color: #ffffff;">
-              <h2 style="margin: 0 0 15px 0; font-size: 22px; color: #000;">✓ Order Confirmed!</h2>
-              <p style="margin: 0 0 15px 0; font-size: 14px; line-height: 1.6; color: #333;">
-                Thank you for your order! Your order has been confirmed and will be shipped soon.
-              </p>
-              <div style="background: #fff9e6; padding: 15px; border-left: 4px solid #ffc107; margin: 20px 0;">
-                <p style="margin: 0; font-size: 14px; color: #333;"><strong>Order ID:</strong> ${orderData.orderId}</p>
-                <p style="margin: 5px 0 0 0; font-size: 14px; color: #333;"><strong>Payment Method:</strong> ${orderData.payment?.method === 'cod' ? 'Cash on Delivery (COD)' : 'Razorpay (Online Payment)'}</p>
-                ${orderData.payment?.razorpayPaymentId ? `<p style="margin: 5px 0 0 0; font-size: 14px; color: #333;"><strong>Payment ID:</strong> ${orderData.payment.razorpayPaymentId}</p>` : ''}
-                <p style="margin: 5px 0 0 0; font-size: 14px; color: #333;"><strong>Payment Status:</strong> ${orderData.payment?.razorpayPaymentId ? '<span style="color: #4caf50;">PAID</span>' : 'Pending'}</p>
-                <p style="margin: 5px 0 0 0; font-size: 14px; color: #333;"><strong>Estimated Delivery:</strong> ${new Date(orderData.estimatedDelivery).toLocaleDateString('en-IN')}</p>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 30px 20px; background-color: #f9f9f9; border-top: 2px solid #ffc107;">
-              <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #000; text-align: center;">ORDER SUMMARY</h3>
-              ${itemsHtml}
-              <table width="100%" cellpadding="0" cellspacing="0" style="border-top: 2px solid #ddd; padding-top: 15px; margin-top: 15px;">
-                <tr>
-                  <td align="right" style="padding: 8px 0; font-size: 14px;">Subtotal:</td>
-                  <td align="right" style="padding: 8px 0; font-size: 14px; font-weight: bold; width: 100px;">₹${orderData.summary.subtotal.toFixed(2)}</td>
-                </tr>
-                <tr>
-                  <td align="right" style="padding: 8px 0; font-size: 14px;">Shipping:</td>
-                  <td align="right" style="padding: 8px 0; font-size: 14px; font-weight: bold; width: 100px;">${orderData.summary.shipping === 0 ? '<span style="color: #4caf50;">FREE</span>' : '₹' + orderData.summary.shipping.toFixed(2)}</td>
-                </tr>
-                ${orderData.summary.discount ? `<tr>
-                  <td align="right" style="padding: 8px 0; font-size: 14px; color: #4caf50;">Discount:</td>
-                  <td align="right" style="padding: 8px 0; font-size: 14px; font-weight: bold; color: #4caf50; width: 100px;">-₹${orderData.summary.discount.toFixed(2)}</td>
-                </tr>` : ''}
-                <tr style="border-top: 2px solid #000; background: #ffc107;">
-                  <td align="right" style="padding: 12px 8px; font-size: 16px; font-weight: bold;">TOTAL:</td>
-                  <td align="right" style="padding: 12px 8px; font-size: 16px; font-weight: bold; width: 100px;">₹${orderData.summary.total.toFixed(2)}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 30px 20px; background-color: #ffffff;">
-              <h3 style="margin: 0 0 15px 0; font-size: 16px; color: #000;">SHIPPING ADDRESS</h3>
-              <p style="margin: 0; font-size: 14px; line-height: 1.8; color: #333;">
-                <strong>${orderData.shipping.name}</strong><br>
-                ${orderData.shipping.address}<br>
-                ${orderData.shipping.city}, ${orderData.shipping.state} ${orderData.shipping.pincode || ''}<br>
-                Phone: ${orderData.shipping.phone}
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 30px 20px; background-color: #000; color: #ffc107; text-align: center;">
-              <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: bold;"><span style="color: #ffc107;">WING</span> HOBBIES</p>
-              <p style="margin: 0; font-size: 11px; color: #999;">
-                © 2024 Wing Hobbies. All rights reserved.
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>WING HOBBIES</h1>
+      <p>Premium RC Parts & Components</p>
+    </div>
+    
+    <div class="success-badge">
+      ✓ Order Confirmed Successfully!
+    </div>
+    
+    <div class="content">
+      <p style="font-size: 16px; color: #333; line-height: 1.6;">
+        Hi <strong>${orderData.shipping.name}</strong>,
+      </p>
+      <p style="font-size: 14px; color: #666; line-height: 1.6; margin-top: 10px;">
+        Thank you for your order! We're excited to get your RC parts to you. Your order has been confirmed and will be processed shortly.
+      </p>
+      
+      <div class="order-box">
+        <p><strong>Order ID:</strong> ${orderData.orderId}</p>
+        <p><strong>Order Date:</strong> ${new Date(orderData.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        <p><strong>Payment Method:</strong> ${orderData.payment?.method === 'cod' ? 'Cash on Delivery (COD)' : 'Online Payment (Razorpay)'}</p>
+        <p><strong>Payment Status:</strong> <span style="color: ${orderData.payment?.razorpayPaymentId ? '#4caf50' : '#ff9800'};">${orderData.payment?.razorpayPaymentId ? 'PAID ✓' : 'Pending'}</span></p>
+        ${orderData.payment?.razorpayPaymentId ? `<p><strong>Payment ID:</strong> ${orderData.payment.razorpayPaymentId}</p>` : ''}
+        ${orderData.trackingNumber ? `<p><strong>Tracking Number:</strong> ${orderData.trackingNumber}</p>` : ''}
+        <p><strong>Estimated Delivery:</strong> ${new Date(orderData.estimatedDelivery).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+      </div>
+      
+      <h3 class="section-title">Order Items</h3>
+      ${orderData.items.map(item => `
+        <div class="product-item">
+          <div class="product-img">
+            <img src="${item.image || 'https://via.placeholder.com/90x90?text=Product'}" alt="${item.name}">
+          </div>
+          <div class="product-details">
+            <h4>${item.name}</h4>
+            <p>Quantity: ${item.quantity}</p>
+            <p>Unit Price: ₹${item.price.toFixed(2)}</p>
+          </div>
+          <div class="product-price">
+            ₹${(item.price * item.quantity).toFixed(2)}
+          </div>
+        </div>
+      `).join('')}
+      
+      <h3 class="section-title">Order Summary</h3>
+      <table class="summary-table">
+        <tr>
+          <td class="label">Subtotal</td>
+          <td class="value">₹${orderData.summary.subtotal.toFixed(2)}</td>
+        </tr>
+        <tr>
+          <td class="label">Shipping Charges</td>
+          <td class="value">${orderData.summary.shipping === 0 ? '<span style="color: #4caf50;">FREE</span>' : '₹' + orderData.summary.shipping.toFixed(2)}</td>
+        </tr>
+        ${orderData.summary.discount ? `<tr>
+          <td class="label" style="color: #4caf50;">Discount Applied</td>
+          <td class="value" style="color: #4caf50;">-₹${orderData.summary.discount.toFixed(2)}</td>
+        </tr>` : ''}
+        <tr class="total-row">
+          <td>TOTAL AMOUNT</td>
+          <td>₹${orderData.summary.total.toFixed(2)}</td>
+        </tr>
+      </table>
+      
+      <h3 class="section-title">Shipping Address</h3>
+      <div class="address-box">
+        <h4>${orderData.shipping.name}</h4>
+        <p>${orderData.shipping.address}</p>
+        <p>${orderData.shipping.city}, ${orderData.shipping.state} - ${orderData.shipping.pincode || ''}</p>
+        <p><strong>Phone:</strong> ${orderData.shipping.phone}</p>
+        <p><strong>Email:</strong> ${orderData.shipping.email}</p>
+      </div>
+      
+      <div style="text-align: center; margin: 30px 0;">
+        <p style="font-size: 14px; color: #666; margin-bottom: 15px;">Need help with your order?</p>
+        <a href="mailto:winghobbies.lko@gmail.com" class="btn">Contact Support</a>
+      </div>
+      
+      <div style="background: #f0f0f0; padding: 20px; border-radius: 8px; margin: 20px 0;">
+        <h4 style="margin: 0 0 10px; font-size: 14px; color: #000;">Important Information:</h4>
+        <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #666; line-height: 1.8;">
+          <li>You will receive a shipping confirmation email once your order is dispatched</li>
+          <li>Track your order status anytime from your account dashboard</li>
+          <li>For COD orders, please keep exact change ready</li>
+          <li>Returns accepted within 7 days of delivery for defective items</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">WING HOBBIES</p>
+      <p>Your RC Adventure Starts Here</p>
+      <div class="social">
+        <a href="mailto:winghobbies.lko@gmail.com">Email Us</a> |
+        <a href="tel:+919876543210">Call Us</a>
+      </div>
+      <p style="font-size: 11px; color: #999; margin-top: 15px;">
+        © 2024 Wing Hobbies. All rights reserved.<br>
+        This is an automated email. Please do not reply to this email.
+      </p>
+    </div>
+  </div>
 </body>
 </html>
   `;

@@ -1,5 +1,5 @@
 {
-  "functions": [{
+  "functions": {
     "source": "functions",
     "codebase": "default",
     "ignore": [
@@ -9,7 +9,7 @@
       "firebase-debug.*.log",
       "*.local"
     ]
-  }],
+  },
   "hosting": {
     "public": "build",
     "ignore": [

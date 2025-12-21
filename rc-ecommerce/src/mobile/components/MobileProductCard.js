@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import LazyImage from '../../components/LazyImage';
-import { trackAddToCart } from '../../utils/analytics';
+import { logAddToCart } from '../../utils/analytics';
 
 const MobileProductCard = ({ product, onAddToCart, index = 0 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -13,7 +13,7 @@ const MobileProductCard = ({ product, onAddToCart, index = 0 }) => {
     e.preventDefault();
     setAdding(true);
     await onAddToCart(product);
-    trackAddToCart(product);
+    logAddToCart(product);
     setAdding(false);
   };
 

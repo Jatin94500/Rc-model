@@ -5,11 +5,48 @@ const router = express.Router();
 
 router.get('/', requireAdmin, async (req, res) => {
   try {
-    const snapshot = await db.ref('users').once('value');
-    const data = snapshot.val() || {};
-    const users = Object.keys(data).map(id => ({ id, ...data[id] }));
-    res.json({ success: true, data: users });
+    const usersSnapshot = await db.ref('users').once('value');
+    const usersData = usersSnapshot.val() || {};
+    
+    const ordersSnapshot = await db.ref('orders').once('value');
+    const ordersData = ordersSnapshot.val() || {};
+    
+    const users = await Promise.all(Object.keys(usersData).map(async (id) => {
+      const user = usersData[id];
+      const userOrders = Object.values(ordersData).filter(order => order.userId === id);
+      const totalOrders = userOrders.length;
+      const totalSpent = userOrders.reduce((sum, order) => sum + (order.summary?.total || 0), 0);
+      
+      return {
+        id,
+        name: user.displayName || user.name || 'N/A',
+        email: user.email || 'N/A',
+        phone: user.phone || user.phoneNumber || '',
+        role: user.role || 'user',
+        status: user.status || 'active',
+        avatar: user.photoURL || user.avatar || '',
+        totalOrders,
+        totalSpent,
+        loyaltyPoints: user.loyaltyPoints || 0,
+        createdAt: user.createdAt || Date.now(),
+        lastLogin: user.lastLogin || null,
+        addresses: user.addresses ? Object.values(user.addresses) : []
+      };
+    }));
+    
+    res.json({ 
+      success: true, 
+      data: { 
+        users, 
+        pagination: { 
+          total: users.length, 
+          page: 1, 
+          limit: users.length 
+        } 
+      } 
+    });
   } catch (err) {
+    console.error('Error fetching users:', err);
     res.status(500).json({ success: false, message: 'Error fetching users' });
   }
 });

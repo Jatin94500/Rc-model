@@ -1,45 +1,104 @@
 import ReactGA from 'react-ga4';
-import mixpanel from 'mixpanel-browser';
 
-const TRACKING_ID = process.env.REACT_APP_GA_TRACKING_ID || 'G-XXXXXXXXXX';
-const MIXPANEL_TOKEN = process.env.REACT_APP_MIXPANEL_TOKEN || '';
+const GA_MEASUREMENT_ID = process.env.REACT_APP_GA_MEASUREMENT_ID || 'G-XXXXXXXXXX';
 
-export const initAnalytics = () => {
-  if (TRACKING_ID !== 'G-XXXXXXXXXX') {
-    ReactGA.initialize(TRACKING_ID);
-  }
-  if (MIXPANEL_TOKEN) {
-    mixpanel.init(MIXPANEL_TOKEN);
-  }
+export const initGA = () => {
+  ReactGA.initialize(GA_MEASUREMENT_ID);
 };
 
-export const trackPageView = (path) => {
-  ReactGA.send({ hitType: 'pageview', page: path });
+export const logPageView = (path) => {
+  ReactGA.send({ hitType: 'pageview', page: path || window.location.pathname });
 };
 
-export const trackEvent = (category, action, label, value) => {
+export const logEvent = (category, action, label, value) => {
   ReactGA.event({ category, action, label, value });
-  if (MIXPANEL_TOKEN) {
-    mixpanel.track(action, { category, label, value });
-  }
 };
 
-export const trackPurchase = (orderId, value, items) => {
-  ReactGA.event({
-    category: 'Ecommerce',
-    action: 'Purchase',
-    label: orderId,
-    value: value
+export const logPurchase = (orderId, value, items, shipping, tax, coupon) => {
+  ReactGA.event('purchase', {
+    transaction_id: orderId,
+    value: value,
+    currency: 'INR',
+    shipping: shipping || 0,
+    tax: tax || 0,
+    coupon: coupon || '',
+    items: items.map(item => ({
+      item_id: item.productId || item.product,
+      item_name: item.name,
+      price: item.price,
+      quantity: item.quantity
+    }))
   });
-  if (MIXPANEL_TOKEN) {
-    mixpanel.track('Purchase', { orderId, value, items });
-  }
 };
 
-export const trackAddToCart = (product) => {
-  trackEvent('Ecommerce', 'Add to Cart', product.name, product.price);
+export const logAddToCart = (item) => {
+  ReactGA.event('add_to_cart', {
+    currency: 'INR',
+    value: item.price,
+    items: [{
+      item_id: item.productId || item.id,
+      item_name: item.name,
+      price: item.price,
+      quantity: 1
+    }]
+  });
 };
 
-export const trackProductView = (product) => {
-  trackEvent('Ecommerce', 'Product View', product.name, product.price);
+export const logRemoveFromCart = (item) => {
+  ReactGA.event('remove_from_cart', {
+    currency: 'INR',
+    value: item.price,
+    items: [{
+      item_id: item.productId || item.id,
+      item_name: item.name,
+      price: item.price,
+      quantity: item.quantity || 1
+    }]
+  });
 };
+
+export const logViewItem = (item) => {
+  ReactGA.event('view_item', {
+    currency: 'INR',
+    value: item.price,
+    items: [{
+      item_id: item.id,
+      item_name: item.name,
+      price: item.price,
+      item_category: item.category
+    }]
+  });
+};
+
+export const logBeginCheckout = (items, value) => {
+  ReactGA.event('begin_checkout', {
+    currency: 'INR',
+    value: value,
+    items: items.map(item => ({
+      item_id: item.productId || item.product,
+      item_name: item.name,
+      price: item.price,
+      quantity: item.quantity
+    }))
+  });
+};
+
+export const logSearch = (searchTerm) => {
+  ReactGA.event('search', {
+    search_term: searchTerm
+  });
+};
+
+export const logSignUp = (method) => {
+  ReactGA.event('sign_up', {
+    method: method || 'email'
+  });
+};
+
+export const logLogin = (method) => {
+  ReactGA.event('login', {
+    method: method || 'email'
+  });
+};
+
+export default { initGA, logPageView, logEvent, logPurchase, logAddToCart, logRemoveFromCart, logViewItem, logBeginCheckout, logSearch, logSignUp, logLogin };

@@ -3,8 +3,13 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import OffersSection from '../components/OffersSection';
+import AvailableCoupons from '../components/AvailableCoupons';
 import api from '../../utils/api';
 import toast from '../../utils/toast';
+import { validatePincode, checkServiceability } from '../../utils/pincodeValidator';
+import { logBeginCheckout, logPurchase } from '../../utils/analytics';
+import { database } from '../../utils/firebase';
+import { ref as dbRef, get } from 'firebase/database';
 
 const CheckoutPage = () => {
   const { cartItems, getCartTotal, clearCart, addToCart } = useCart();
@@ -28,11 +33,15 @@ const CheckoutPage = () => {
   const [suggestions, setSuggestions] = useState([]);
   const [addingToCart, setAddingToCart] = useState({});
   const [paymentMethods, setPaymentMethods] = useState([]);
+  const [shippingConfig, setShippingConfig] = useState({ threshold: 999, cost: 99 });
+  const [pincodeValidating, setPincodeValidating] = useState(false);
+  const [pincodeValid, setPincodeValid] = useState(null);
+  const [serviceability, setServiceability] = useState(null);
 
   const subtotal = getCartTotal();
-  const shipping = subtotal > 999 ? 0 : 99;
+  const shipping = subtotal >= shippingConfig.threshold ? 0 : shippingConfig.cost;
   const discount = appliedCoupon?.discount || 0;
-  const total = subtotal + shipping - discount;
+  const total = Math.max(0, subtotal + shipping - discount);
 
   useEffect(() => {
     if (!user) {
@@ -41,6 +50,8 @@ const CheckoutPage = () => {
     }
     if (cartItems.length === 0) {
       navigate('/cart');
+    } else {
+      logBeginCheckout(cartItems, getCartTotal());
     }
   }, [user, cartItems, navigate]);
 
@@ -61,6 +72,24 @@ const CheckoutPage = () => {
   }, [cartItems]);
 
   useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await api.get('/settings');
+        if (res.data?.success && res.data.data) {
+          const { freeShippingThreshold, standardShippingCost } = res.data.data;
+          setShippingConfig({
+            threshold: freeShippingThreshold || 999,
+            cost: standardShippingCost || 99
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching settings:', err);
+      }
+    };
+    fetchSettings();
+  }, []);
+
+  useEffect(() => {
     setPaymentMethods([
       { id: 'online', name: 'Razorpay (Online Payment)', type: 'online', icon: 'fas fa-credit-card' },
       { id: 'cod', name: 'Cash on Delivery (COD)', type: 'cod', icon: 'fas fa-money-bill-wave' }
@@ -75,21 +104,130 @@ const CheckoutPage = () => {
     }
   }, [location]);
 
+  const handlePincodeChange = async (pincode) => {
+    setFormData({...formData, pincode});
+    setPincodeValid(null);
+    setServiceability(null);
+    
+    if (pincode.length === 6) {
+      setPincodeValidating(true);
+      const result = await validatePincode(pincode);
+      setPincodeValidating(false);
+      
+      if (result.valid) {
+        setPincodeValid(true);
+        setFormData(prev => ({
+          ...prev,
+          city: result.data.city,
+          state: result.data.state
+        }));
+        
+        const serviceCheck = checkServiceability(result.data);
+        setServiceability(serviceCheck);
+        
+        if (!serviceCheck.serviceable) {
+          toast.error(serviceCheck.message);
+        } else if (!serviceCheck.cod) {
+          toast.warning(serviceCheck.message);
+          setPaymentMethods(prev => prev.filter(m => m.type !== 'cod'));
+        }
+      } else {
+        setPincodeValid(false);
+        toast.error(result.message);
+      }
+    }
+  };
+
   const handleApplyCoupon = async (code) => {
     const codeToApply = code || couponCode;
-    if (!codeToApply.trim()) {
+    if (!codeToApply || !codeToApply.trim()) {
       toast.error('Please enter a coupon code');
       return;
     }
+    
+    const currentCartTotal = cartItems.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+    
+    if (!currentCartTotal || currentCartTotal <= 0) {
+      toast.error('Cart is empty');
+      return;
+    }
+    
     setCouponLoading(true);
     try {
-      const res = await api.post('/coupons/validate', { code: codeToApply, cartTotal: subtotal });
-      if (res.data.success) {
-        setAppliedCoupon(res.data.data);
-        toast.success(`Coupon applied! You saved ₹${res.data.data.discount}`);
+      const snapshot = await get(dbRef(database, 'coupons'));
+      if (!snapshot.exists()) {
+        toast.error('Coupon not found');
+        setCouponLoading(false);
+        return;
       }
+      
+      const allCoupons = snapshot.val();
+      const couponEntry = Object.entries(allCoupons).find(([id, c]) => 
+        c.code && c.code.toUpperCase() === codeToApply.trim().toUpperCase()
+      );
+      
+      if (!couponEntry) {
+        toast.error('Invalid coupon code');
+        setCouponLoading(false);
+        return;
+      }
+      
+      const [couponId, coupon] = couponEntry;
+      
+      if (coupon.active === false || coupon.status === 'inactive') {
+        toast.error('This coupon is no longer active');
+        setCouponLoading(false);
+        return;
+      }
+      
+      if (coupon.expiryDate) {
+        const expiryTime = typeof coupon.expiryDate === 'number' ? coupon.expiryDate : new Date(coupon.expiryDate).getTime();
+        if (Date.now() > expiryTime) {
+          toast.error('This coupon has expired');
+          setCouponLoading(false);
+          return;
+        }
+      }
+      
+      if (coupon.minPurchase && currentCartTotal < coupon.minPurchase) {
+        toast.error(`Minimum purchase of ₹${coupon.minPurchase} required`);
+        setCouponLoading(false);
+        return;
+      }
+      
+      if (coupon.usageLimit && (coupon.usedCount || 0) >= coupon.usageLimit) {
+        toast.error('This coupon has reached its usage limit');
+        setCouponLoading(false);
+        return;
+      }
+      
+      let discount = 0;
+      if (coupon.discountType === 'percentage') {
+        discount = Math.round((currentCartTotal * coupon.discountValue) / 100);
+        if (coupon.maxDiscount) {
+          discount = Math.min(discount, coupon.maxDiscount);
+        }
+      } else if (coupon.discountType === 'fixed') {
+        discount = Math.min(coupon.discountValue, currentCartTotal);
+      } else {
+        discount = coupon.discountValue;
+      }
+      
+      const couponData = {
+        id: couponId,
+        code: coupon.code,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        discount: discount
+      };
+      
+      setAppliedCoupon(couponData);
+      setCouponCode(couponData.code);
+      toast.success(`Coupon applied! You saved ₹${discount}`);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Invalid coupon code');
+      console.error('Coupon error:', err);
+      toast.error('Failed to apply coupon');
+      setAppliedCoupon(null);
     } finally {
       setCouponLoading(false);
     }
@@ -213,6 +351,17 @@ const CheckoutPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!pincodeValid) {
+      toast.error('Please enter a valid pincode');
+      return;
+    }
+    
+    if (serviceability && !serviceability.serviceable) {
+      toast.error('Delivery not available for this pincode');
+      return;
+    }
+    
     setLoading(true);
     try {
       const orderData = {
@@ -288,6 +437,14 @@ const CheckoutPage = () => {
       });
       const data = await res.json();
       if (data.success) {
+        logPurchase(
+          data.data.id,
+          orderData.summary.total,
+          orderData.items,
+          orderData.summary.shipping,
+          0,
+          orderData.coupon?.code
+        );
         await clearCart(true);
         toast.success('Order placed successfully!');
         navigate(`/order-success/${data.data.id}`);
@@ -356,13 +513,41 @@ const CheckoutPage = () => {
                       </div>
                       <div className="col-md-6">
                         <label className="form-label fw-bold">Pincode *</label>
-                        <input 
-                          type="text" 
-                          className="form-control" 
-                          value={formData.pincode}
-                          onChange={(e) => setFormData({...formData, pincode: e.target.value})}
-                          required 
-                        />
+                        <div className="position-relative">
+                          <input 
+                            type="text" 
+                            className={`form-control ${pincodeValid === true ? 'is-valid' : pincodeValid === false ? 'is-invalid' : ''}`}
+                            value={formData.pincode}
+                            onChange={(e) => handlePincodeChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            maxLength="6"
+                            required 
+                          />
+                          {pincodeValidating && (
+                            <div className="position-absolute" style={{right: '10px', top: '50%', transform: 'translateY(-50%)'}}>
+                              <i className="fas fa-spinner fa-spin text-warning"></i>
+                            </div>
+                          )}
+                          {pincodeValid === true && (
+                            <div className="valid-feedback d-block">
+                              <i className="fas fa-check-circle"></i> Pincode verified
+                            </div>
+                          )}
+                          {pincodeValid === false && (
+                            <div className="invalid-feedback d-block">
+                              <i className="fas fa-times-circle"></i> Invalid pincode
+                            </div>
+                          )}
+                          {serviceability && !serviceability.serviceable && (
+                            <div className="alert alert-danger mt-2 mb-0 py-2">
+                              <i className="fas fa-exclamation-triangle"></i> {serviceability.message}
+                            </div>
+                          )}
+                          {serviceability && serviceability.serviceable && !serviceability.cod && (
+                            <div className="alert alert-warning mt-2 mb-0 py-2">
+                              <i className="fas fa-info-circle"></i> {serviceability.message}
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <div className="col-12">
                         <label className="form-label fw-bold">Address *</label>
@@ -441,6 +626,8 @@ const CheckoutPage = () => {
                   <div className="card-body p-4">
                     <OffersSection position="checkout" onApplyCoupon={(code) => { setCouponCode(code); handleApplyCoupon(code); }} />
                     
+                    <AvailableCoupons onApplyCoupon={(code) => { setCouponCode(code); handleApplyCoupon(code); }} />
+                    
                     <h5 className="fw-bold mb-3">
                       <i className="fas fa-tag text-warning me-2"></i>
                       Apply Coupon
@@ -456,17 +643,25 @@ const CheckoutPage = () => {
                         />
                         <button 
                           type="button"
-                          className="btn btn-warning" 
-                          onClick={handleApplyCoupon}
-                          disabled={couponLoading}
+                          className="btn btn-warning text-dark fw-bold" 
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleApplyCoupon();
+                          }}
+                          disabled={couponLoading || !couponCode.trim()}
                         >
                           {couponLoading ? <i className="fas fa-spinner fa-spin"></i> : 'Apply'}
                         </button>
                       </div>
                     ) : (
                       <div className="alert alert-success d-flex justify-content-between align-items-center mb-0">
-                        <span><i className="fas fa-check-circle me-2"></i>{appliedCoupon.code} applied</span>
-                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={handleRemoveCoupon}>
+                        <span><i className="fas fa-check-circle me-2"></i>{appliedCoupon.code} applied - Save ₹{appliedCoupon.discount}</span>
+                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleRemoveCoupon();
+                        }}>
                           <i className="fas fa-times"></i>
                         </button>
                       </div>
@@ -489,14 +684,14 @@ const CheckoutPage = () => {
                     </div>
                     {discount > 0 && (
                       <div className="d-flex justify-content-between mb-2 text-success">
-                        <span>Discount</span>
+                        <span><i className="fas fa-tag me-1"></i>Coupon Discount</span>
                         <span className="fw-bold">-₹{discount.toLocaleString()}</span>
                       </div>
                     )}
                     <hr />
                     <div className="d-flex justify-content-between mb-3">
                       <h5 className="fw-bold mb-0">Total</h5>
-                      <h5 className="fw-bold text-warning mb-0">₹{total.toLocaleString()}</h5>
+                      <h5 className="fw-bold text-warning mb-0">₹{Math.round(total).toLocaleString()}</h5>
                     </div>
                     <button type="submit" className="btn w-100 fw-bold py-3 text-dark" style={{backgroundColor: '#ffc107'}} disabled={loading}>
                       {loading ? (
@@ -508,7 +703,7 @@ const CheckoutPage = () => {
                     {shipping > 0 && (
                       <p className="text-muted text-center mt-2 mb-0" style={{fontSize: '0.85rem'}}>
                         <i className="fas fa-info-circle me-1"></i>
-                        Add ₹{(1000 - subtotal).toLocaleString()} more for FREE shipping
+                        Add ₹{(shippingConfig.threshold - subtotal).toLocaleString()} more for FREE shipping
                       </p>
                     )}
                   </div>

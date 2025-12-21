@@ -47,9 +47,9 @@ const Dashboard = () => {
   };
 
   const generateSalesData = () => {
-    if (analytics?.salesData && analytics.salesData.length > 0) {
-      setSalesData(analytics.salesData.map(item => ({
-        date: format(new Date(item.date), 'MMM dd'),
+    if (analytics?.revenueByMonth && analytics.revenueByMonth.length > 0) {
+      setSalesData(analytics.revenueByMonth.map(item => ({
+        date: item.month,
         sales: item.revenue || 0,
         orders: item.orders || 0
       })));
@@ -75,10 +75,10 @@ const Dashboard = () => {
   }
 
   const stats = [
-    { title: 'Total Revenue', value: `₹${(analytics?.overview?.totalRevenue || 0).toLocaleString()}`, icon: 'fas fa-rupee-sign', color: 'success', change: '+12.5%', trend: 'up' },
-    { title: 'Total Orders', value: analytics?.overview?.totalOrders || 0, icon: 'fas fa-shopping-cart', color: 'primary', change: '+8.2%', trend: 'up' },
-    { title: 'Total Users', value: analytics?.userStats?.totalUsers || analytics?.overview?.totalUsers || 0, icon: 'fas fa-users', color: 'info', change: '+15.3%', trend: 'up' },
-    { title: 'Total Products', value: analytics?.overview?.totalProducts || 0, icon: 'fas fa-box', color: 'warning', change: '+5 new', trend: 'up' }
+    { title: 'Total Revenue', value: `₹${(analytics?.summary?.totalRevenue || 0).toLocaleString()}`, icon: 'fas fa-rupee-sign', color: 'success', change: `₹${(analytics?.summary?.monthlyRevenue || 0).toLocaleString()} this month`, trend: 'up' },
+    { title: 'Total Orders', value: analytics?.summary?.totalOrders || 0, icon: 'fas fa-shopping-cart', color: 'primary', change: `Avg: ₹${(analytics?.summary?.avgOrderValue || 0).toLocaleString()}`, trend: 'up' },
+    { title: 'Total Users', value: analytics?.summary?.totalUsers || 0, icon: 'fas fa-users', color: 'info', change: 'Active users', trend: 'up' },
+    { title: 'Total Products', value: analytics?.summary?.totalProducts || 0, icon: 'fas fa-box', color: 'warning', change: 'In stock', trend: 'up' }
   ];
 
   const quickActions = [
@@ -88,20 +88,14 @@ const Dashboard = () => {
     { title: 'Analytics', icon: 'fas fa-chart-line', color: 'warning', link: '/admin/analytics' }
   ];
 
-  const recentActivity = [
-    { type: 'order', text: 'New order #12345 placed', time: '2 min ago', icon: 'fa-shopping-cart', color: 'success' },
-    { type: 'user', text: 'New user registered: Rahul K.', time: '5 min ago', icon: 'fa-user-plus', color: 'info' },
-    { type: 'product', text: 'Product stock low: RC F22', time: '12 min ago', icon: 'fa-exclamation-triangle', color: 'warning' },
-    { type: 'review', text: 'New 5-star review received', time: '18 min ago', icon: 'fa-star', color: 'warning' },
-    { type: 'order', text: 'Order #12340 shipped', time: '25 min ago', icon: 'fa-truck', color: 'primary' }
-  ];
+  const recentActivity = [];
 
-  const topProducts = [
-    { name: 'RC F22 Raptor', sales: 145, revenue: 434550, stock: 23 },
-    { name: 'Apache Helicopter', sales: 98, revenue: 489020, stock: 15 },
-    { name: 'DJI Phantom Drone', sales: 87, revenue: 783000, stock: 8 },
-    { name: 'Racing Car Pro', sales: 76, revenue: 228000, stock: 34 }
-  ];
+  const topProducts = analytics?.topProducts?.slice(0, 4).map(p => ({
+    name: p.name,
+    sales: p.quantity,
+    revenue: p.revenue,
+    stock: 0
+  })) || [];
 
   return (
     <div>
@@ -214,14 +208,18 @@ const Dashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {topProducts.map((product, idx) => (
+                    {topProducts.length > 0 ? topProducts.map((product, idx) => (
                       <tr key={idx}>
                         <td className="fw-semibold">{product.name}</td>
                         <td><span className="badge bg-primary">{product.sales}</span></td>
                         <td className="text-success fw-bold">₹{product.revenue.toLocaleString()}</td>
-                        <td><span className={`badge bg-${product.stock < 10 ? 'danger' : 'success'}`}>{product.stock}</span></td>
+                        <td><span className="badge bg-secondary">-</span></td>
                       </tr>
-                    ))}
+                    )) : (
+                      <tr>
+                        <td colSpan="4" className="text-center text-muted">No sales data yet</td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -235,19 +233,26 @@ const Dashboard = () => {
               <h5 className="fw-bold mb-0">Recent Activity</h5>
             </div>
             <div className="card-body" style={{maxHeight: '350px', overflowY: 'auto'}}>
-              <div className="timeline">
-                {recentActivity.map((activity, idx) => (
-                  <div key={idx} className="d-flex mb-3">
-                    <div className={`bg-${activity.color} bg-opacity-10 p-2 rounded-circle me-3`} style={{width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-                      <i className={`fas ${activity.icon} text-${activity.color}`}></i>
+              {recentActivity.length > 0 ? (
+                <div className="timeline">
+                  {recentActivity.map((activity, idx) => (
+                    <div key={idx} className="d-flex mb-3">
+                      <div className={`bg-${activity.color} bg-opacity-10 p-2 rounded-circle me-3`} style={{width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                        <i className={`fas ${activity.icon} text-${activity.color}`}></i>
+                      </div>
+                      <div className="flex-grow-1">
+                        <p className="mb-0 fw-semibold">{activity.text}</p>
+                        <small className="text-muted">{activity.time}</small>
+                      </div>
                     </div>
-                    <div className="flex-grow-1">
-                      <p className="mb-0 fw-semibold">{activity.text}</p>
-                      <small className="text-muted">{activity.time}</small>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center text-muted py-5">
+                  <i className="fas fa-clock fa-3x mb-3 opacity-25"></i>
+                  <p>No recent activity</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

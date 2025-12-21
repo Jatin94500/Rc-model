@@ -1,12 +1,30 @@
 import React, { useState } from 'react';
+import { executeRecaptcha } from '../../utils/recaptcha';
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('Message sent successfully!');
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    setLoading(true);
+    
+    try {
+      const token = await executeRecaptcha('contact_form');
+      if (!token) {
+        alert('reCAPTCHA verification failed. Please try again.');
+        setLoading(false);
+        return;
+      }
+      
+      // Submit form with reCAPTCHA token
+      alert('Message sent successfully!');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (error) {
+      alert('Failed to send message. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -67,7 +85,14 @@ const Contact = () => {
                     <textarea className="form-control" rows="5" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required></textarea>
                   </div>
                 </div>
-                <button type="submit" className="btn btn-warning mt-3 px-5">Send Message</button>
+                <button type="submit" className="btn btn-warning mt-3 px-5" disabled={loading}>
+                  {loading ? 'Sending...' : 'Send Message'}
+                </button>
+                <p className="text-muted mt-2" style={{fontSize: '0.75rem'}}>
+                  This site is protected by reCAPTCHA and the Google{' '}
+                  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and{' '}
+                  <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
+                </p>
               </form>
             </div>
           </div>

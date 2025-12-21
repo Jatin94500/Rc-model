@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import MobileHeader from '../components/MobileHeader';
 import OrderConfetti from '../../components/OrderConfetti';
 import OrderQRCode from '../../components/OrderQRCode';
-import { trackPurchase } from '../../utils/analytics';
+import { logPurchase } from '../../utils/analytics';
 import api from '../../utils/api';
 
 const MobileOrderSuccessPage = () => {
@@ -21,7 +21,7 @@ const MobileOrderSuccessPage = () => {
         const res = await api.get(`/orders/${orderId}`, { headers: { Authorization: `Bearer ${token}` } });
         if (res.data.success) {
           setOrder(res.data.data);
-          trackPurchase(res.data.data.orderId, res.data.data.summary?.total, res.data.data.items);
+          logPurchase(res.data.data.orderId, res.data.data.summary?.total, res.data.data.items);
           fetchSuggestions(res.data.data);
         }
       } catch (err) {

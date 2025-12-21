@@ -14,6 +14,7 @@ import MobileWishlistPage from './pages/MobileWishlistPage';
 import MobileNotificationsPage from './pages/MobileNotificationsPage';
 import MobileReviewsPage from './pages/MobileReviewsPage';
 import MobileTrackOrderPage from './pages/MobileTrackOrderPage';
+import MobileSearchResultsPage from './pages/MobileSearchResultsPage';
 import MobileLoginPage from './pages/MobileLoginPage';
 import MobileRegisterPage from './pages/MobileRegisterPage';
 import ProtectedRoute from '../user/components/ProtectedRoute';
@@ -28,6 +29,7 @@ const MobileApp = () => {
     <MobileLayout>
       <Routes>
         <Route path="/" element={<MobileHomePageV2 />} />
+        <Route path="/search" element={<MobileSearchResultsPage />} />
         <Route path="/products" element={<MobileProductsPage />} />
         <Route path="/product/:id" element={<MobileProductDetailPage />} />
         <Route path="/cart" element={<ProtectedRoute><MobileCartPage /></ProtectedRoute>} />

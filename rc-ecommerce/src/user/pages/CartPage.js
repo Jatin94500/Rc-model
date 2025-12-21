@@ -10,10 +10,29 @@ const CartPage = () => {
   const navigate = useNavigate();
   const [suggestions, setSuggestions] = useState([]);
   const [addingToCart, setAddingToCart] = useState({});
+  const [shippingConfig, setShippingConfig] = useState({ threshold: 999, cost: 99 });
 
   const handleApplyCoupon = (couponCode) => {
     navigate('/checkout', { state: { couponCode } });
   };
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await api.get('/settings');
+        if (res.data?.success && res.data.data) {
+          const { freeShippingThreshold, standardShippingCost } = res.data.data;
+          setShippingConfig({
+            threshold: freeShippingThreshold || 999,
+            cost: standardShippingCost || 99
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching settings:', err);
+      }
+    };
+    fetchSettings();
+  }, []);
 
   useEffect(() => {
     const fetchSuggestions = async () => {
@@ -58,7 +77,7 @@ const CartPage = () => {
   }
 
   const subtotal = getCartTotal();
-  const shipping = subtotal > 999 ? 0 : 99;
+  const shipping = subtotal >= shippingConfig.threshold ? 0 : shippingConfig.cost;
   const total = subtotal + shipping;
 
   return (
@@ -271,10 +290,10 @@ const CartPage = () => {
                     <span className="fw-bold">₹{shipping}</span>
                   )}
                 </div>
-                {subtotal < 999 && (
+                {subtotal < shippingConfig.threshold && (
                   <div className="alert alert-warning py-2 px-3 small">
                     <i className="fas fa-info-circle me-1"></i>
-                    Add ₹{(999 - subtotal).toLocaleString()} more for FREE shipping!
+                    Add ₹{(shippingConfig.threshold - subtotal).toLocaleString()} more for FREE shipping!
                   </div>
                 )}
                 <hr />

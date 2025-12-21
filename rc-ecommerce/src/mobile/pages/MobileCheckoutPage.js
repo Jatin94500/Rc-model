@@ -3,9 +3,12 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../../user/context/CartContext';
 import { useAuth } from '../../user/context/AuthContext';
 import OffersSection from '../../user/components/OffersSection';
+import AvailableCoupons from '../../user/components/AvailableCoupons';
 import MobileHeader from '../components/MobileHeader';
 import api from '../../utils/api';
 import toast from '../../utils/toast';
+import { database } from '../../utils/firebase';
+import { ref as dbRef, get } from 'firebase/database';
 
 const MobileCheckoutPage = () => {
   const { cartItems, getCartTotal, clearCart, addToCart } = useCart();
@@ -60,19 +63,94 @@ const MobileCheckoutPage = () => {
 
   const handleApplyCoupon = async (code) => {
     const codeToApply = code || couponCode;
-    if (!codeToApply || typeof codeToApply !== 'string' || !codeToApply.trim()) {
+    if (!codeToApply || !codeToApply.trim()) {
       toast.error('Please enter a coupon code');
       return;
     }
+    
+    const currentCartTotal = cartItems.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+    
+    if (!currentCartTotal || currentCartTotal <= 0) {
+      toast.error('Cart is empty');
+      return;
+    }
+    
     setCouponLoading(true);
     try {
-      const res = await api.post('/coupons/validate', { code: codeToApply, cartTotal: subtotal });
-      if (res.data.success) {
-        setAppliedCoupon(res.data.data);
-        toast.success(`Coupon applied! You saved ₹${res.data.data.discount}`);
+      const snapshot = await get(dbRef(database, 'coupons'));
+      if (!snapshot.exists()) {
+        toast.error('Coupon not found');
+        setCouponLoading(false);
+        return;
       }
+      
+      const allCoupons = snapshot.val();
+      const couponEntry = Object.entries(allCoupons).find(([id, c]) => 
+        c.code && c.code.toUpperCase() === codeToApply.trim().toUpperCase()
+      );
+      
+      if (!couponEntry) {
+        toast.error('Invalid coupon code');
+        setCouponLoading(false);
+        return;
+      }
+      
+      const [couponId, coupon] = couponEntry;
+      
+      if (coupon.active === false || coupon.status === 'inactive') {
+        toast.error('This coupon is no longer active');
+        setCouponLoading(false);
+        return;
+      }
+      
+      if (coupon.expiryDate) {
+        const expiryTime = typeof coupon.expiryDate === 'number' ? coupon.expiryDate : new Date(coupon.expiryDate).getTime();
+        if (Date.now() > expiryTime) {
+          toast.error('This coupon has expired');
+          setCouponLoading(false);
+          return;
+        }
+      }
+      
+      if (coupon.minPurchase && currentCartTotal < coupon.minPurchase) {
+        toast.error(`Minimum purchase of ₹${coupon.minPurchase} required`);
+        setCouponLoading(false);
+        return;
+      }
+      
+      if (coupon.usageLimit && (coupon.usedCount || 0) >= coupon.usageLimit) {
+        toast.error('This coupon has reached its usage limit');
+        setCouponLoading(false);
+        return;
+      }
+      
+      let discount = 0;
+      if (coupon.discountType === 'percentage') {
+        discount = Math.round((currentCartTotal * coupon.discountValue) / 100);
+        if (coupon.maxDiscount) {
+          discount = Math.min(discount, coupon.maxDiscount);
+        }
+      } else if (coupon.discountType === 'fixed') {
+        discount = Math.min(coupon.discountValue, currentCartTotal);
+      } else {
+        discount = coupon.discountValue;
+      }
+      
+      const couponData = {
+        id: couponId,
+        code: coupon.code,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        discount: discount
+      };
+      
+      setAppliedCoupon(couponData);
+      setCouponCode(couponData.code);
+      toast.success(`Coupon applied! You saved ₹${discount}`);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Invalid coupon code');
+      console.error('Coupon error:', err);
+      toast.error('Failed to apply coupon');
+      setAppliedCoupon(null);
     } finally {
       setCouponLoading(false);
     }
@@ -167,6 +245,8 @@ const MobileCheckoutPage = () => {
           <div className="card-body">
             <OffersSection position="checkout" onApplyCoupon={(code) => { setCouponCode(code); handleApplyCoupon(code); }} isMobile />
             
+            <AvailableCoupons onApplyCoupon={(code) => { setCouponCode(code); handleApplyCoupon(code); }} isMobile />
+            
             <h6 className="fw-bold mb-3"><i className="fas fa-tag me-2 text-warning"></i>Apply Coupon</h6>
             {!appliedCoupon ? (
               <div className="input-group mb-3">
@@ -178,17 +258,26 @@ const MobileCheckoutPage = () => {
                   onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                 />
                 <button 
-                  className="btn btn-warning" 
-                  onClick={handleApplyCoupon}
-                  disabled={couponLoading}
+                  type="button"
+                  className="btn btn-warning text-dark fw-bold" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleApplyCoupon();
+                  }}
+                  disabled={couponLoading || !couponCode.trim()}
                 >
                   {couponLoading ? <i className="fas fa-spinner fa-spin"></i> : 'Apply'}
                 </button>
               </div>
             ) : (
               <div className="alert alert-success d-flex justify-content-between align-items-center mb-3">
-                <span><i className="fas fa-check-circle me-2"></i>{appliedCoupon.code} applied</span>
-                <button className="btn btn-sm btn-outline-danger" onClick={handleRemoveCoupon}>
+                <span><i className="fas fa-check-circle me-2"></i>{appliedCoupon.code} applied - Save ₹{appliedCoupon.discount}</span>
+                <button type="button" className="btn btn-sm btn-outline-danger" onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleRemoveCoupon();
+                }}>
                   <i className="fas fa-times"></i>
                 </button>
               </div>

@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useContext } from 'react';
 import { cartAPI } from '../../utils/api';
 import { toast } from '../../utils/toast';
 import { useAuth } from './AuthContext';
+import { logAddToCart, logRemoveFromCart } from '../../utils/analytics';
 
 export const CartContext = createContext();
 
@@ -83,6 +84,8 @@ export const CartProvider = ({ children }) => {
       setCartItems(response.data?.items || []);
       setCartSummary(response.data?.summary || {});
       
+      logAddToCart({ productId, name: product.name, price: product.price });
+      
       toast.success(response.message || 'Item added to cart!');
       return { success: true };
     } catch (error) {
@@ -103,9 +106,13 @@ export const CartProvider = ({ children }) => {
 
     try {
       setLoading(true);
+      const item = cartItems.find(i => i.productId === productId);
       const response = await cartAPI.remove(productId, token);
       setCartItems(response.data?.items || []);
       setCartSummary(response.data?.summary || {});
+      
+      if (item) logRemoveFromCart(item);
+      
       toast.success('Item removed from cart');
     } catch (error) {
       console.error('Failed to remove from cart:', error);

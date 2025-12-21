@@ -72,7 +72,7 @@ const SearchBar = () => {
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
+      navigate(`/search?search=${encodeURIComponent(searchQuery)}`);
       setShowSuggestions(false);
       setSearchQuery('');
     }
