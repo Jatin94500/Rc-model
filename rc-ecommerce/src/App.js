@@ -2,10 +2,19 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { initAnalytics, trackPageView } from './utils/analytics';
+import { AnimatePresence } from 'framer-motion';
+import { HelmetProvider } from 'react-helmet-async';
+import NProgress from './utils/nprogress';
+import AppLoader from './components/AppLoader';
+import AnnouncementBanner from './user/components/AnnouncementBanner';
+import ScrollToTop from './user/components/ScrollToTop';
 import './user/styles/layout-fixes.css';
 import './user/styles/quick-fixes.css';
 import './user/styles/pages-theme.css';
+import './user/styles/tooltips.css';
+import './user/styles/nprogress-custom.css';
 import './utils/toast';
+import 'react-tooltip/dist/react-tooltip.css';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const MobileApp = lazy(() => import('./mobile/MobileApp'));
@@ -75,7 +84,9 @@ const AppContent = () => {
   const location = useLocation();
   
   useEffect(() => {
+    NProgress.start();
     trackPageView(location.pathname);
+    NProgress.done();
   }, [location]);
   
   return null;
@@ -83,24 +94,37 @@ const AppContent = () => {
 
 function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     initAnalytics();
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    
+    // Simulate initial load
+    const timer = setTimeout(() => setLoading(false), 1500);
+    
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(timer);
+    };
   }, []);
+
+  if (loading) {
+    return <AppLoader />;
+  }
 
   return (
     <React.StrictMode>
-      <ErrorBoundary>
-        <AuthProvider>
-          <NotificationProvider>
-            <RealtimeProvider>
-              <RecentlyViewedProvider>
-                <WishlistProvider>
-                  <CartProvider>
-                    <Router>
+      <HelmetProvider>
+        <ErrorBoundary>
+          <AuthProvider>
+            <NotificationProvider>
+              <RealtimeProvider>
+                <RecentlyViewedProvider>
+                  <WishlistProvider>
+                    <CartProvider>
+                      <Router>
                       <Toaster position="top-center" />
                       <AppContent />
                       <Suspense fallback={<LoadingFallback />}>
@@ -112,6 +136,7 @@ function App() {
                             <>
                               <Route path="*" element={
                                 <div className="app d-flex flex-column min-vh-100">
+                                  <AnnouncementBanner />
                                   <Navbar />
                                   <main className="flex-grow-1">
                                     <Routes>
@@ -153,6 +178,7 @@ function App() {
                                   </main>
                                   <ChatWidget />
                                   <NotificationPrompt />
+                                  <ScrollToTop />
                                   <Footer />
                                 </div>
                               } />
@@ -160,14 +186,15 @@ function App() {
                           )}
                         </Routes>
                       </Suspense>
-                    </Router>
-                  </CartProvider>
-                </WishlistProvider>
-              </RecentlyViewedProvider>
-            </RealtimeProvider>
-          </NotificationProvider>
-        </AuthProvider>
-      </ErrorBoundary>
+                      </Router>
+                    </CartProvider>
+                  </WishlistProvider>
+                </RecentlyViewedProvider>
+              </RealtimeProvider>
+            </NotificationProvider>
+          </AuthProvider>
+        </ErrorBoundary>
+      </HelmetProvider>
     </React.StrictMode>
   );
 }

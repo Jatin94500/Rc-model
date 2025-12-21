@@ -563,6 +563,42 @@ const CheckoutPage = () => {
           </form>
         </div>
       </div>
+
+      {/* Footer with Policy Links */}
+      <div className="bg-white border-top py-4">
+        <div className="container">
+          <div className="row">
+            <div className="col-md-12 text-center">
+              <p className="text-muted mb-2" style={{fontSize: '0.85rem'}}>
+                By placing your order, you agree to our policies
+              </p>
+              <div className="d-flex justify-content-center flex-wrap gap-3">
+                <a href="/terms-conditions" target="_blank" className="text-decoration-none text-dark">
+                  <i className="fas fa-file-contract me-1"></i>Terms & Conditions
+                </a>
+                <span className="text-muted">|</span>
+                <a href="/privacy-policy" target="_blank" className="text-decoration-none text-dark">
+                  <i className="fas fa-shield-alt me-1"></i>Privacy Policy
+                </a>
+                <span className="text-muted">|</span>
+                <a href="/refund-policy" target="_blank" className="text-decoration-none text-dark">
+                  <i className="fas fa-undo me-1"></i>Cancellation & Refund
+                </a>
+                <span className="text-muted">|</span>
+                <a href="/shipping-policy" target="_blank" className="text-decoration-none text-dark">
+                  <i className="fas fa-shipping-fast me-1"></i>Shipping Policy
+                </a>
+              </div>
+              <div className="mt-3">
+                <small className="text-muted">
+                  <i className="fas fa-lock me-1"></i>Secure Payment | 
+                  <i className="fas fa-shield-alt ms-2 me-1"></i>100% Safe & Secure
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   );
 };

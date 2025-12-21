@@ -69,12 +69,17 @@ const MobileSearchSheet = ({ isOpen, onClose }) => {
     const updated = [query, ...recentSearches.filter(s => s !== query)].slice(0, 5);
     setRecentSearches(updated);
     localStorage.setItem('recentSearches', JSON.stringify(updated));
-    navigate(`/products?search=${encodeURIComponent(query)}`);
     onClose();
+    navigate(`/products?search=${encodeURIComponent(query)}`);
   };
 
   const handleProductClick = (product) => {
-    handleSearch(product.name);
+    if (searchQuery.trim()) {
+      const updated = [searchQuery, ...recentSearches.filter(s => s !== searchQuery)].slice(0, 5);
+      setRecentSearches(updated);
+      localStorage.setItem('recentSearches', JSON.stringify(updated));
+    }
+    onClose();
     navigate(`/product/${product._id}`);
   };
 
@@ -172,7 +177,7 @@ const MobileSearchSheet = ({ isOpen, onClose }) => {
                     </button>
                   </div>
                   {recentSearches.map((search, idx) => (
-                    <div key={idx} className="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom" onClick={() => handleSearch(search)}>
+                    <div key={idx} className="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom" onClick={() => handleSearch(search)} style={{cursor: 'pointer'}}>
                       <div className="d-flex align-items-center gap-2">
                         <i className="fas fa-clock text-muted" style={{fontSize: '0.9rem'}}></i>
                         <span style={{fontSize: '0.85rem'}}>{search}</span>

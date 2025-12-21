@@ -22,7 +22,14 @@ const HomePage = () => {
         const db = getDatabase();
         
         onValue(ref(db, 'homepage'), (snapshot) => {
-          setConfig(snapshot.val() || {});
+          const data = snapshot.val() || {};
+          setConfig(data);
+        });
+        
+        onValue(ref(db, 'homepage/offerBanners'), (snapshot) => {
+          const data = snapshot.val() || {};
+          let banners = Array.isArray(data) ? data : Object.values(data);
+          setOfferBanners(banners.filter(b => b.enabled));
         });
         
         onValue(ref(db, 'products'), (snapshot) => {
@@ -33,11 +40,6 @@ const HomePage = () => {
         onValue(ref(db, 'categories'), (snapshot) => {
           const data = snapshot.val() || {};
           setCategories(Object.keys(data).map(id => ({ id, ...data[id] })).sort((a, b) => (a.order || 0) - (b.order || 0)));
-        });
-
-        onValue(ref(db, 'offerBanners'), (snapshot) => {
-          const data = snapshot.val() || {};
-          setOfferBanners(Object.keys(data).map(id => ({ id, ...data[id] })).sort((a, b) => a.position - b.position));
         });
       } catch (error) {
         console.error('HomePage setup error:', error);
@@ -276,19 +278,22 @@ const HomePage = () => {
         {offerBanners.length > 0 && (
           <section className="mb-5">
             <div className="row g-4">
-              {offerBanners.map((banner) => (
-                <div key={banner.id} className="col-md-6">
-                  <Link to={banner.link} className="text-decoration-none">
-                    <div className="card border-0 shadow-sm overflow-hidden hover-lift" style={{transition: 'all 0.3s'}}>
-                      <img src={banner.imageUrl} alt={banner.title} className="card-img-top" style={{height: '250px', objectFit: 'cover'}} />
-                      <div className="card-body text-center">
-                        <h5 className="fw-bold">{banner.title}</h5>
-                        <p className="text-muted mb-0">{banner.description}</p>
+              {offerBanners.map((banner) => {
+                const cleanUrl = banner.imageUrl?.replace(/&amp;/g, '&');
+                return (
+                  <div key={banner.id} className="col-md-6">
+                    <Link to={banner.link || '/products'} className="text-decoration-none">
+                      <div className="card border-0 shadow-sm overflow-hidden hover-lift" style={{transition: 'all 0.3s'}}>
+                        {cleanUrl && <img src={cleanUrl} alt={banner.title} className="card-img-top" style={{height: '250px', objectFit: 'cover'}} />}
+                        <div className="card-body text-center" style={{background: banner.bgColor || '#fff', color: banner.textColor || '#000'}}>
+                          <h5 className="fw-bold">{banner.title}</h5>
+                          <p className="text-muted mb-0">{banner.description}</p>
+                        </div>
                       </div>
-                    </div>
-                  </Link>
-                </div>
-              ))}
+                    </Link>
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}

@@ -18,6 +18,11 @@ class Toast {
   }
 
   show(message, type = 'info', duration = 3000) {
+    const isMobile = window.innerWidth < 768;
+    if (isMobile && type === 'success' && message.toLowerCase().includes('added to cart')) {
+      return;
+    }
+    
     const toastId = 'toast-' + Date.now();
     const toast = document.createElement('div');
     toast.id = toastId;

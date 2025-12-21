@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
-import Toast from './Toast';
+import toast from 'react-hot-toast';
 
-const ShareButtons = ({ product, className = "" }) => {
+const ShareButtons = ({ url, title, description, className = "" }) => {
+  const shareUrl = url || window.location.href;
+  const shareTitle = title || document.title;
+  const shareText = description || shareTitle;
+  
   const handleShare = (platform) => {
-    const url = encodeURIComponent(window.location.href);
-    const text = encodeURIComponent(`Check out ${product.name} at Wing Hobbies`);
-    const title = encodeURIComponent(product.name);
+    const encodedUrl = encodeURIComponent(shareUrl);
+    const encodedText = encodeURIComponent(shareText);
+    const encodedTitle = encodeURIComponent(shareTitle);
     
     const shareUrls = {
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
-      twitter: `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
-      whatsapp: `https://wa.me/?text=${text}%20${url}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
-      telegram: `https://t.me/share/url?url=${url}&text=${text}`,
-      email: `mailto:?subject=${title}&body=${text}%20${url}`
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      twitter: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}`,
+      whatsapp: `https://wa.me/?text=${encodedText}%20${encodedUrl}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+      telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+      email: `mailto:?subject=${encodedTitle}&body=${encodedText}%20${encodedUrl}`
     };
     
     if (shareUrls[platform]) {
@@ -21,21 +25,20 @@ const ShareButtons = ({ product, className = "" }) => {
     }
   };
 
-  const [toast, setToast] = useState({ show: false, type: 'success', message: '' });
-
   const copyToClipboard = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      setToast({ show: true, type: 'success', message: 'Link copied to clipboard!' });
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('Link copied to clipboard!', {
+        duration: 2000,
+        position: 'bottom-center'
+      });
     } catch (err) {
-      console.error('Failed to copy: ', err);
-      setToast({ show: true, type: 'error', message: 'Failed to copy link' });
+      toast.error('Failed to copy link');
     }
   };
 
   return (
-    <>
-      <div className={`d-flex gap-2 ${className}`}>
+    <div className={`d-flex gap-2 flex-wrap ${className}`}>
       <button 
         className="btn btn-light btn-sm" 
         onClick={() => handleShare('facebook')}
@@ -85,14 +88,7 @@ const ShareButtons = ({ product, className = "" }) => {
       >
         <i className="fas fa-copy text-secondary"></i>
       </button>
-      </div>
-      <Toast 
-        show={toast.show}
-        type={toast.type}
-        message={toast.message}
-        onClose={() => setToast({ ...toast, show: false })}
-      />
-    </>
+    </div>
   );
 };
 

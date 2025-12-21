@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import api from '../../utils/api';
+import { reviewAPI } from '../../utils/api';
+import { toast } from '../../utils/toast';
 
 const ProductReviews = ({ productId }) => {
   const [reviews, setReviews] = useState([]);
@@ -19,12 +20,12 @@ const ProductReviews = ({ productId }) => {
 
   const fetchReviews = async () => {
     try {
-      const response = await api.get(`/reviews?productId=${productId}`);
-      if (response.data.success) {
-        setReviews(response.data.data.reviews || []);
-      }
+      setLoading(true);
+      const response = await reviewAPI.getByProduct(productId);
+      setReviews(response.data?.reviews || response.data || []);
     } catch (error) {
       console.error('Error fetching reviews:', error);
+      setReviews([]);
     } finally {
       setLoading(false);
     }
@@ -34,36 +35,26 @@ const ProductReviews = ({ productId }) => {
     e.preventDefault();
     const token = localStorage.getItem('token');
     if (!token) {
-      alert('Please login to submit a review');
+      toast.error('Please login to submit a review');
       return;
     }
     try {
-      const response = await api.post('/reviews', {
+      const response = await reviewAPI.create({
         productId: productId,
         rating: newReview.rating,
-        comment: newReview.reviewText
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+        comment: newReview.reviewText,
+        title: newReview.title
+      }, token);
       
-      if (response.data.success) {
-        setReviews([response.data.data, ...reviews]);
+      if (response.success || response.data) {
+        toast.success('Review submitted successfully!');
         setNewReview({ rating: 5, title: '', reviewText: '' });
         setShowReviewForm(false);
-        if (window.showToast) window.showToast('Review submitted successfully!', 'success');
+        fetchReviews();
       }
     } catch (error) {
       console.error('Error submitting review:', error);
-      alert(error.response?.data?.message || 'Failed to submit review');
-    }
-  };
-
-  const markHelpful = async (reviewId) => {
-    try {
-      await api.post(`/reviews/${reviewId}/helpful`);
-      fetchReviews(); // Refresh reviews
-    } catch (error) {
-      console.error('Error marking helpful:', error);
+      toast.error(error.message || 'Failed to submit review');
     }
   };
 
@@ -84,7 +75,6 @@ const ProductReviews = ({ productId }) => {
 
   return (
     <div className="product-reviews">
-      {/* Write Review Button */}
       {user && !showReviewForm && (
         <div className="mb-4">
           <button 
@@ -97,7 +87,6 @@ const ProductReviews = ({ productId }) => {
         </div>
       )}
 
-      {/* Review Form */}
       {showReviewForm && (
         <div className="card mb-4">
           <div className="card-header">
@@ -158,7 +147,6 @@ const ProductReviews = ({ productId }) => {
         </div>
       )}
 
-      {/* Reviews List */}
       <div className="reviews-list">
         {reviews.length === 0 ? (
           <div className="text-center py-4 text-muted">

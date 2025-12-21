@@ -8,7 +8,7 @@ import MobileSidebar from '../components/MobileSidebar';
 import AuthSheet from '../components/AuthSheet';
 import Footer from '../../user/components/Footer';
 import { RecommendationEngine } from '../../utils/recommendationEngine';
-import toast from '../../utils/toast';
+import toast from 'react-hot-toast';
 import { getDatabase, ref, onValue } from 'firebase/database';
 
 const MobileHomePageV2 = () => {
@@ -20,6 +20,7 @@ const MobileHomePageV2 = () => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [sections, setSections] = useState([]);
+  const [offerBanners, setOfferBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showAuthSheet, setShowAuthSheet] = useState(false);
@@ -30,6 +31,13 @@ const MobileHomePageV2 = () => {
       const data = snapshot.val() || {};
       setConfig(data);
       setSections(data.sections || []);
+    });
+    onValue(ref(db, 'homepage/offerBanners'), (snapshot) => {
+      const data = snapshot.val() || {};
+      let banners = Array.isArray(data) ? data : Object.values(data);
+      banners = banners.filter(b => b.enabled);
+      console.log('Offer Banners:', banners);
+      setOfferBanners(banners);
     });
     onValue(ref(db, 'products'), (snapshot) => {
       const data = snapshot.val() || {};
@@ -45,7 +53,11 @@ const MobileHomePageV2 = () => {
   const handleAddToCart = async (product) => {
     if (!user) { setShowAuthSheet(true); return; }
     await addToCart({ ...product, quantity: 1 });
-    toast.success('Added to cart!');
+    toast.success('🛒 Added to cart!', {
+      duration: 2000,
+      position: 'bottom-center',
+      style: { background: '#28a745', color: '#fff', fontWeight: 'bold', borderRadius: '10px' }
+    });
   };
 
   const getSectionData = (section) => {
@@ -127,6 +139,22 @@ const MobileHomePageV2 = () => {
           </Link>
         </div>
       )}
+      {offerBanners.filter(b => b.position === 'top').map((banner, idx) => {
+        const cleanUrl = banner.imageUrl?.replace(/&amp;/g, '&');
+        return (
+          <div key={banner.id || idx} className="mx-2 mb-2">
+            <Link to={banner.link || '/products'} className="d-block">
+              <div className="rounded-3 shadow-sm overflow-hidden" style={{background: banner.bgColor || '#ffc107'}}>
+                {cleanUrl && <img src={cleanUrl} className="w-100" style={{height: '120px', objectFit: 'cover'}} alt={banner.title} />}
+                <div className="p-3 text-center" style={{color: banner.textColor || '#000'}}>
+                  <p className="mb-0 fw-bold">{banner.title}</p>
+                  <small>{banner.description}</small>
+                </div>
+              </div>
+            </Link>
+          </div>
+        );
+      })}
       {config?.categoriesSection?.enabled && categories.length > 0 && (
         <div className="bg-white mx-2 mb-2 rounded-3 shadow-sm p-3">
           <h6 className="fw-bold mb-3">Shop by Category</h6>
@@ -142,7 +170,64 @@ const MobileHomePageV2 = () => {
           </div>
         </div>
       )}
-      {sections.filter(s => s.enabled).sort((a, b) => (a.order || 0) - (b.order || 0)).map((section, index) => renderSection(section, index))}
+      {offerBanners.filter(b => b.position === 'after-categories').map((banner, idx) => {
+        const cleanUrl = banner.imageUrl?.replace(/&amp;/g, '&');
+        return (
+          <div key={banner.id || idx} className="mx-2 mb-2">
+            <Link to={banner.link || '/products'} className="d-block">
+              <div className="rounded-3 shadow-sm overflow-hidden" style={{background: banner.bgColor || '#ffc107'}}>
+                {cleanUrl && <img src={cleanUrl} className="w-100" style={{height: '120px', objectFit: 'cover'}} alt={banner.title} />}
+                <div className="p-3 text-center" style={{color: banner.textColor || '#000'}}>
+                  <p className="mb-0 fw-bold">{banner.title}</p>
+                  <small>{banner.description}</small>
+                </div>
+              </div>
+            </Link>
+          </div>
+        );
+      })}
+      {sections.filter(s => s.enabled).sort((a, b) => (a.order || 0) - (b.order || 0)).map((section, index) => {
+        const sectionContent = renderSection(section, index);
+        const bannersForPosition = offerBanners.filter(b => b.position === `after-section-${index}`);
+        console.log(`Section ${index} banners:`, bannersForPosition);
+        return (
+          <React.Fragment key={index}>
+            {sectionContent}
+            {bannersForPosition.map((banner, idx) => {
+              const cleanUrl = banner.imageUrl?.replace(/&amp;/g, '&');
+              return (
+                <div key={banner.id || idx} className="mx-2 mb-2">
+                  <Link to={banner.link || '/products'} className="d-block">
+                    <div className="rounded-3 shadow-sm overflow-hidden" style={{background: banner.bgColor || '#ffc107'}}>
+                      {cleanUrl && <img src={cleanUrl} className="w-100" style={{height: '120px', objectFit: 'cover'}} alt={banner.title} />}
+                      <div className="p-3 text-center" style={{color: banner.textColor || '#000'}}>
+                        <p className="mb-0 fw-bold">{banner.title}</p>
+                        <small>{banner.description}</small>
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              );
+            })}
+          </React.Fragment>
+        );
+      })}
+      {offerBanners.filter(b => b.position === 'bottom').map((banner, idx) => {
+        const cleanUrl = banner.imageUrl?.replace(/&amp;/g, '&');
+        return (
+          <div key={banner.id || idx} className="mx-2 mb-2">
+            <Link to={banner.link || '/products'} className="d-block">
+              <div className="rounded-3 shadow-sm overflow-hidden" style={{background: banner.bgColor || '#ffc107'}}>
+                {cleanUrl && <img src={cleanUrl} className="w-100" style={{height: '120px', objectFit: 'cover'}} alt={banner.title} />}
+                <div className="p-3 text-center" style={{color: banner.textColor || '#000'}}>
+                  <p className="mb-0 fw-bold">{banner.title}</p>
+                  <small>{banner.description}</small>
+                </div>
+              </div>
+            </Link>
+          </div>
+        );
+      })}
       <Footer />
       <AuthSheet isOpen={showAuthSheet} onClose={() => setShowAuthSheet(false)} />
     </div>

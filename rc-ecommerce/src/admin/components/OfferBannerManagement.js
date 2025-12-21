@@ -8,22 +8,30 @@ const OfferBannerManagement = () => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [alert, setAlert] = useState({ show: false, type: 'success', message: '' });
+  const [sectionCount, setSectionCount] = useState(0);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     link: '/offers',
     image: null,
-    position: 1
+    position: 'top',
+    enabled: true
   });
 
   useEffect(() => {
     const db = getDatabase();
-    const bannersRef = ref(db, 'offerBanners');
+    const bannersRef = ref(db, 'homepage/offerBanners');
+    const sectionsRef = ref(db, 'mobileHomepage/sections');
     
     onValue(bannersRef, (snapshot) => {
       const data = snapshot.val() || {};
-      setBanners(Object.keys(data).map(id => ({ id, ...data[id] })).sort((a, b) => a.position - b.position));
+      setBanners(Object.keys(data).map(id => ({ id, ...data[id] })));
       setLoading(false);
+    });
+
+    onValue(sectionsRef, (snapshot) => {
+      const sections = snapshot.val() || [];
+      setSectionCount(sections.length);
     });
   }, []);
 
@@ -54,17 +62,18 @@ const OfferBannerManagement = () => {
 
       const db = getDatabase();
       const bannerId = `banner_${Date.now()}`;
-      await set(ref(db, `offerBanners/${bannerId}`), {
+      await set(ref(db, `homepage/offerBanners/${bannerId}`), {
         title: formData.title,
         description: formData.description,
         link: formData.link,
         imageUrl,
         position: formData.position,
+        enabled: formData.enabled,
         createdAt: Date.now()
       });
 
       setAlert({ show: true, type: 'success', message: 'Banner added successfully!' });
-      setFormData({ title: '', description: '', link: '/offers', image: null, position: 1 });
+      setFormData({ title: '', description: '', link: '/offers', image: null, position: 'top', enabled: true });
       document.getElementById('imageInput').value = '';
     } catch (error) {
       console.error('Error adding banner:', error);
@@ -78,10 +87,20 @@ const OfferBannerManagement = () => {
     if (!window.confirm('Delete this banner?')) return;
     try {
       const db = getDatabase();
-      await remove(ref(db, `offerBanners/${bannerId}`));
+      await remove(ref(db, `homepage/offerBanners/${bannerId}`));
       setAlert({ show: true, type: 'success', message: 'Banner deleted!' });
     } catch (error) {
       setAlert({ show: true, type: 'error', message: 'Failed to delete banner' });
+    }
+  };
+
+  const toggleEnabled = async (bannerId, currentStatus) => {
+    try {
+      const db = getDatabase();
+      await set(ref(db, `homepage/offerBanners/${bannerId}/enabled`), !currentStatus);
+      setAlert({ show: true, type: 'success', message: 'Banner status updated!' });
+    } catch (error) {
+      setAlert({ show: true, type: 'error', message: 'Failed to update status' });
     }
   };
 
@@ -128,14 +147,20 @@ const OfferBannerManagement = () => {
                 />
               </div>
               <div className="col-md-4">
-                <label className="form-label fw-bold">Position</label>
-                <input 
-                  type="number" 
+                <label className="form-label fw-bold">Position *</label>
+                <select 
                   className="form-control" 
                   value={formData.position}
-                  onChange={(e) => setFormData({ ...formData, position: parseInt(e.target.value) })}
-                  min="1"
-                />
+                  onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                  required
+                >
+                  <option value="top">Top (Before Categories)</option>
+                  <option value="after-categories">After Categories</option>
+                  {Array.from({ length: sectionCount }, (_, i) => (
+                    <option key={i} value={`after-section-${i}`}>After Section {i + 1}</option>
+                  ))}
+                  <option value="bottom">Bottom</option>
+                </select>
               </div>
               <div className="col-12">
                 <label className="form-label fw-bold">Banner Image * (600x250px recommended, max 2MB)</label>
@@ -184,14 +209,24 @@ const OfferBannerManagement = () => {
                     />
                     <div className="card-body">
                       <div className="d-flex justify-content-between align-items-start mb-2">
-                        <div>
+                        <div className="flex-grow-1">
                           <h6 className="fw-bold mb-1">{banner.title}</h6>
                           <small className="text-muted d-block">{banner.description}</small>
-                          <small className="text-muted">
+                          <small className="text-muted d-block">
                             <i className="fas fa-link me-1"></i>{banner.link}
                           </small>
+                          <small className="text-muted d-block">
+                            <i className="fas fa-map-marker-alt me-1"></i>{banner.position}
+                          </small>
                         </div>
-                        <span className="badge bg-warning text-dark">#{banner.position}</span>
+                        <div className="form-check form-switch">
+                          <input 
+                            className="form-check-input" 
+                            type="checkbox" 
+                            checked={banner.enabled !== false}
+                            onChange={() => toggleEnabled(banner.id, banner.enabled !== false)}
+                          />
+                        </div>
                       </div>
                       <button 
                         className="btn btn-sm btn-danger w-100"

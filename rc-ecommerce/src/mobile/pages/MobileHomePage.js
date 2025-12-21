@@ -27,7 +27,19 @@ const MobileHomePage = () => {
         const db = getDatabase();
         
         onValue(ref(db, 'homepage'), (snapshot) => {
-          setConfig(snapshot.val() || {});
+          const data = snapshot.val() || {};
+          console.log('Homepage data:', data);
+          console.log('Offer banners raw:', data.offerBanners);
+          
+          // Convert to array if it's an object
+          let banners = data.offerBanners || [];
+          if (!Array.isArray(banners)) {
+            banners = Object.values(banners);
+          }
+          console.log('Offer banners array:', banners);
+          
+          setConfig(data);
+          setOfferBanners(banners);
         });
         
         onValue(ref(db, 'products'), (snapshot) => {
@@ -38,11 +50,6 @@ const MobileHomePage = () => {
         onValue(ref(db, 'categories'), (snapshot) => {
           const data = snapshot.val() || {};
           setCategories(Object.keys(data).map(id => ({ id, ...data[id] })).sort((a, b) => (a.order || 0) - (b.order || 0)));
-        });
-
-        onValue(ref(db, 'offerBanners'), (snapshot) => {
-          const data = snapshot.val() || {};
-          setOfferBanners(Object.keys(data).map(id => ({ id, ...data[id] })).sort((a, b) => a.position - b.position));
         });
       } catch (error) {
         console.error('Error:', error);
@@ -242,19 +249,26 @@ const MobileHomePage = () => {
       {/* Offer Banners */}
       {offerBanners.length > 0 && (
         <div className="mx-2 mb-2">
-          <div className="d-flex gap-2 pb-2" style={{overflowX: 'auto', scrollbarWidth: 'none'}}>
-            {offerBanners.map((banner) => (
-              <Link key={banner.id} to={banner.link} style={{minWidth: '85%', flex: '0 0 85%'}}>
-                <div className="rounded-3 shadow-sm overflow-hidden" style={{background: '#fff'}}>
-                  <img src={banner.imageUrl} className="w-100" style={{height: '150px', objectFit: 'cover'}} alt={banner.title} />
-                  <div className="p-2">
-                    <p className="mb-0 fw-bold small">{banner.title}</p>
-                    <small className="text-muted" style={{fontSize: '0.7rem'}}>{banner.description}</small>
+          {offerBanners.map((banner, idx) => {
+            const cleanUrl = banner.imageUrl?.replace(/&amp;/g, '&');
+            return (
+              <Link key={banner.id || idx} to={banner.link || '/products'} className="d-block mb-2">
+                <div className="rounded-3 shadow-sm overflow-hidden" style={{background: banner.bgColor || '#ffc107'}}>
+                  {cleanUrl ? (
+                    <img src={cleanUrl} className="w-100" style={{height: '120px', objectFit: 'cover'}} alt={banner.title} />
+                  ) : (
+                    <div className="w-100 d-flex align-items-center justify-content-center" style={{height: '120px', background: '#f0f0f0'}}>
+                      <i className="fas fa-image fa-2x text-muted"></i>
+                    </div>
+                  )}
+                  <div className="p-3 text-center" style={{color: banner.textColor || '#000'}}>
+                    <p className="mb-0 fw-bold">{banner.title || 'Offer'}</p>
+                    <small>{banner.description || 'Special deal'}</small>
                   </div>
                 </div>
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </div>
       )}
 
@@ -277,7 +291,7 @@ const MobileHomePage = () => {
         </div>
       )}
 
-      {/* Featured Products Grid */}
+{/* Featured Products Grid */}
       {getSectionEnabled('featured') && getFeaturedProducts().length > 0 && (
         <div className="bg-white mx-2 mb-2 rounded-3 shadow-sm p-3">
           <div className="d-flex justify-content-between align-items-center mb-3">

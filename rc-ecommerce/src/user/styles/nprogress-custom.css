@@ -1,0 +1,8 @@
+#nprogress .bar {
+  background: linear-gradient(90deg, #ffc107, #ff9800) !important;
+  height: 3px !important;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px #ffc107, 0 0 5px #ffc107 !important;
+}

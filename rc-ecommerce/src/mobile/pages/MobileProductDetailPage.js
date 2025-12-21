@@ -6,7 +6,7 @@ import { useRecentlyViewed } from '../../user/context/RecentlyViewedContext';
 import { useWishlist } from '../../user/context/WishlistContext';
 import MobileHeader from '../components/MobileHeader';
 import api from '../../utils/api';
-import toast from '../../utils/toast';
+import toast from 'react-hot-toast';
 
 const MobileProductDetailPage = () => {
   const { id } = useParams();
@@ -105,7 +105,11 @@ const MobileProductDetailPage = () => {
     }
     setAdding(true);
     await addToCart({ ...product, quantity });
-    toast.success('Added to cart!');
+    toast.success('🛒 Added to cart!', {
+      duration: 2000,
+      position: 'bottom-center',
+      style: { background: '#28a745', color: '#fff', fontWeight: 'bold', borderRadius: '10px' }
+    });
     setAdding(false);
   };
 
@@ -116,10 +120,18 @@ const MobileProductDetailPage = () => {
     }
     if (inWishlist) {
       await removeFromWishlist(id);
-      toast.success('Removed from wishlist');
+      toast.success('❤️ Removed from wishlist', {
+        duration: 2000,
+        position: 'bottom-center',
+        style: { background: '#dc3545', color: '#fff', fontWeight: 'bold', borderRadius: '10px' }
+      });
     } else {
       await addToWishlist(product);
-      toast.success('Added to wishlist');
+      toast.success('❤️ Added to wishlist', {
+        duration: 2000,
+        position: 'bottom-center',
+        style: { background: '#ffc107', color: '#000', fontWeight: 'bold', borderRadius: '10px' }
+      });
     }
   };
 

@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Helmet } from 'react-helmet-async';
 import ProductCard from '../components/ProductCard';
+import InfiniteProducts from '../components/InfiniteProducts';
+import StickyFilters from '../components/StickyFilters';
 import { productAPI, categoryAPI } from '../../utils/api';
 import realtimeClient from '../../utils/realtime-client';
+import { FiFilter, FiShoppingBag, FiBox } from 'react-icons/fi';
 
 const Products = () => {
   const { t } = useTranslation();
@@ -20,6 +24,9 @@ const Products = () => {
   const [minDiscount, setMinDiscount] = useState(0);
   const [showFeatured, setShowFeatured] = useState(false);
   const [showTrending, setShowTrending] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const itemsPerPage = 20;
 
   useEffect(() => {
     fetchProducts();
@@ -138,7 +145,8 @@ const Products = () => {
     }
 
     setFilteredProducts(filtered);
-  }, [searchParams, selectedCategory, priceRange, sortBy, minRating, stockFilter, minDiscount, showFeatured, showTrending, products]);
+    setHasMore(filtered.length > page * itemsPerPage);
+  }, [searchParams, selectedCategory, priceRange, sortBy, minRating, stockFilter, minDiscount, showFeatured, showTrending, products, page]);
 
   const clearFilters = () => {
     setSelectedCategory('all');
@@ -149,9 +157,22 @@ const Products = () => {
     setMinDiscount(0);
     setShowFeatured(false);
     setShowTrending(false);
+    setPage(1);
   };
 
+  const loadMore = () => {
+    setPage(prev => prev + 1);
+  };
+
+  const displayedProducts = filteredProducts.slice(0, page * itemsPerPage);
+
   return (
+    <>
+      <Helmet>
+        <title>Products - Wing Hobbies | RC Models & Drones</title>
+        <meta name="description" content="Browse our wide selection of RC models, drones, and hobby products. Find the perfect RC car, plane, or drone for your needs." />
+        <meta name="keywords" content="RC models, drones, RC cars, RC planes, hobby products" />
+      </Helmet>
     <div className="bg-light min-vh-100 py-4">
       <div className="container-fluid">
         <div className="row g-4">
@@ -163,13 +184,7 @@ const Products = () => {
             </button>
             
             <div className="collapse d-lg-block" id="filterCollapse">
-            <div className="card border-0 shadow-sm sticky-top" style={{top: '100px', zIndex: 1020}}>
-              <div className="card-header bg-warning">
-                <h5 className="mb-0 fw-bold">
-                  <i className="fas fa-filter me-2"></i>{t('filters')}
-                </h5>
-              </div>
-              <div className="card-body" style={{maxHeight: 'calc(100vh - 200px)', overflowY: 'auto'}}>
+            <StickyFilters title={t('filters')}>
                 {/* Category */}
                 <div className="mb-4">
                   <h6 className="fw-bold mb-3">{t('category')}</h6>
@@ -253,10 +268,9 @@ const Products = () => {
 
                 {/* Reset */}
                 <button className="btn btn-outline-danger w-100 fw-bold" onClick={clearFilters}>
-                  <i className="fas fa-times-circle me-2"></i>{t('clearAll')}
+                  <FiFilter className="me-2" />{t('clearAll')}
                 </button>
-              </div>
-            </div>
+            </StickyFilters>
             </div>
           </div>
 
@@ -268,11 +282,11 @@ const Products = () => {
                 <div className="row align-items-center">
                   <div className="col-md-6 mb-3 mb-md-0">
                     <h3 className="fw-bold mb-1">
-                      <i className="fas fa-shopping-bag text-warning me-2"></i>
+                      <FiShoppingBag className="text-warning me-2" />
                       {searchParams.get('search') ? t('searchResults') : t('allProducts')}
                     </h3>
                     <p className="text-muted mb-0">
-                      <i className="fas fa-box me-1"></i>
+                      <FiBox className="me-1" />
                       {filteredProducts.length} {filteredProducts.length === 1 ? t('product') : t('products')} {t('found')}
                     </p>
                   </div>
@@ -303,13 +317,11 @@ const Products = () => {
                 </div>
               </div>
             ) : filteredProducts.length > 0 ? (
-              <div className="row g-3">
-                {filteredProducts.map((product) => (
-                  <div key={product._id} className="col-xl-3 col-lg-4 col-md-6 col-6">
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-              </div>
+              <InfiniteProducts 
+                products={displayedProducts}
+                hasMore={hasMore}
+                loadMore={loadMore}
+              />
             ) : (
               <div className="card border-0 shadow-sm">
                 <div className="card-body text-center py-5">
@@ -326,6 +338,7 @@ const Products = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

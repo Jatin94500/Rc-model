@@ -6,7 +6,7 @@ const Footer = () => {
     <footer className="bg-dark text-white py-5 mt-5">
       <div className="container">
         <div className="row g-4">
-          <div className="col-lg-4 col-md-6">
+          <div className="col-lg-3 col-md-6">
             <h5 className="fw-bold mb-3">
               <span className="text-warning">Wing</span> Hobbies
             </h5>
@@ -35,15 +35,25 @@ const Footer = () => {
           <div className="col-lg-2 col-md-6">
             <h6 className="fw-bold mb-3 text-warning">Support</h6>
             <ul className="list-unstyled">
-              <li><Link to="/faq" className="text-light text-decoration-none">FAQs</Link></li>
-              <li><Link to="/shipping-policy" className="text-light text-decoration-none">Shipping Policy</Link></li>
-              <li><Link to="/refund-policy" className="text-light text-decoration-none">Cancellation &amp; Refunds</Link></li>
-              <li><Link to="/compare" className="text-light text-decoration-none">Compare Products</Link></li>
-              <li><Link to="/contact-us" className="text-light text-decoration-none">Contact Us</Link></li>
+              <li className="mb-2"><Link to="/contact-us" className="text-light text-decoration-none">Contact Us</Link></li>
+              <li className="mb-2"><Link to="/faq" className="text-light text-decoration-none">FAQs</Link></li>
+              <li className="mb-2"><Link to="/shipping-policy" className="text-light text-decoration-none">Shipping Policy</Link></li>
+              <li className="mb-2"><Link to="/refund-policy" className="text-light text-decoration-none">Refund Policy</Link></li>
+              <li className="mb-2"><Link to="/compare" className="text-light text-decoration-none">Compare Products</Link></li>
             </ul>
           </div>
           
-          <div className="col-lg-4 col-md-6">
+          <div className="col-lg-2 col-md-6">
+            <h6 className="fw-bold mb-3 text-warning">Legal</h6>
+            <ul className="list-unstyled">
+              <li className="mb-2"><Link to="/terms-conditions" className="text-light text-decoration-none">Terms & Conditions</Link></li>
+              <li className="mb-2"><Link to="/privacy-policy" className="text-light text-decoration-none">Privacy Policy</Link></li>
+              <li className="mb-2"><Link to="/refund-policy" className="text-light text-decoration-none">Cancellation & Refund</Link></li>
+              <li className="mb-2"><Link to="/shipping-policy" className="text-light text-decoration-none">Shipping & Delivery</Link></li>
+            </ul>
+          </div>
+          
+          <div className="col-lg-3 col-md-6">
             <h6 className="fw-bold mb-3 text-warning">Newsletter</h6>
             <p className="text-light">Subscribe for exclusive deals and new arrivals</p>
             <form onSubmit={(e) => { e.preventDefault(); alert('Thank you for subscribing!'); e.target.reset(); }}>
@@ -82,15 +92,22 @@ const Footer = () => {
         </div>
         
         <div className="row align-items-center">
-          <div className="col-md-6">
+          <div className="col-md-4">
             <p className="text-light mb-0">
               © 2025 Wing Hobbies. All rights reserved.
             </p>
           </div>
-          <div className="col-md-6 text-md-end">
-            <div className="d-flex justify-content-md-end gap-3">
+          <div className="col-md-8 text-md-end">
+            <div className="d-flex justify-content-md-end gap-3 flex-wrap">
+              <Link to="/terms-conditions" className="text-light text-decoration-none">Terms & Conditions</Link>
+              <span className="text-light">|</span>
               <Link to="/privacy-policy" className="text-light text-decoration-none">Privacy Policy</Link>
-              <Link to="/terms-conditions" className="text-light text-decoration-none">Terms &amp; Conditions</Link>
+              <span className="text-light">|</span>
+              <Link to="/refund-policy" className="text-light text-decoration-none">Refund Policy</Link>
+              <span className="text-light">|</span>
+              <Link to="/shipping-policy" className="text-light text-decoration-none">Shipping Policy</Link>
+              <span className="text-light">|</span>
+              <Link to="/contact-us" className="text-light text-decoration-none">Contact Us</Link>
             </div>
           </div>
         </div>

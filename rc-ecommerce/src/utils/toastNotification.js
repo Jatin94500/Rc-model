@@ -1,6 +1,11 @@
 import toast from 'react-hot-toast';
 
+const isMobile = () => window.innerWidth < 768;
+
 export const showSuccess = (message) => {
+  if (isMobile() && message.toLowerCase().includes('added to cart')) {
+    return;
+  }
   toast.success(message, {
     duration: 3000,
     position: 'top-center',

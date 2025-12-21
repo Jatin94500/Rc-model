@@ -7,6 +7,9 @@ const HomePageDesigner = () => {
     announcement: { enabled: false, text: '', bgColor: '#ffc107', textColor: '#000' },
     categorySection: { title: 'Shop by Category', subtitle: 'Browse our complete range of RC parts and components' },
     saleBanner: { enabled: false, image: '', link: '/products' },
+    offerBanner2: { enabled: false, image: '', link: '/products', title: 'Special Offer', description: 'Limited time deal' },
+    midSectionBanner: { enabled: false, image: '', link: '/products', position: 'between-featured-deals' },
+    offerBanners: [],
     sidebar: {
       banner: { enabled: false, image: '', link: '/products' },
       banner2: { enabled: false, image: '', link: '/products' },
@@ -61,6 +64,10 @@ const HomePageDesigner = () => {
       const { getDatabase, ref, set } = await import('firebase/database');
       const db = getDatabase();
       await set(ref(db, 'homepage'), config);
+      // Sync announcement to mobile homepage path
+      if (config.announcement) {
+        await set(ref(db, 'mobileHomepage/announcement'), config.announcement);
+      }
       setAlert({ show: true, type: 'success', message: 'Homepage saved successfully!' });
     } catch (error) {
       setAlert({ show: true, type: 'error', message: 'Failed to save: ' + error.message });
@@ -69,8 +76,35 @@ const HomePageDesigner = () => {
     }
   };
 
+  const addOfferBanner = () => {
+    const newBanner = {
+      id: Date.now(),
+      enabled: true,
+      title: 'New Offer',
+      description: 'Limited time deal',
+      imageUrl: '',
+      link: '/products',
+      position: 'top',
+      bgColor: '#ffc107',
+      textColor: '#000'
+    };
+    setConfig({ ...config, offerBanners: [...(config.offerBanners || []), newBanner] });
+  };
+
+  const updateOfferBanner = (id, field, value) => {
+    const updated = config.offerBanners.map(banner => 
+      banner.id === id ? { ...banner, [field]: value } : banner
+    );
+    setConfig({ ...config, offerBanners: updated });
+  };
+
+  const deleteOfferBanner = (id) => {
+    setConfig({ ...config, offerBanners: config.offerBanners.filter(b => b.id !== id) });
+  };
+
   const tabs = [
     { id: 'hero', label: 'Hero & Announcement', icon: 'fa-home' },
+    { id: 'offers', label: 'Offer Banners', icon: 'fa-tags' },
     { id: 'sidebar', label: 'Sidebar Banners', icon: 'fa-columns' },
     { id: 'features', label: 'Features & Ads', icon: 'fa-star' },
     { id: 'sections', label: 'Page Sections', icon: 'fa-th-large' }
@@ -115,8 +149,8 @@ const HomePageDesigner = () => {
                   
                   {/* Announcement Bar */}
                   <div className="card mb-4">
-                    <div className="card-header bg-light">
-                      <div className="form-check form-switch">
+                    <div className="card-header bg-light d-flex justify-content-between align-items-center">
+                      <div className="form-check form-switch mb-0">
                         <input
                           className="form-check-input"
                           type="checkbox"
@@ -125,6 +159,7 @@ const HomePageDesigner = () => {
                         />
                         <label className="form-check-label fw-bold">Announcement Bar</label>
                       </div>
+                      <small className="text-muted">Shows on both mobile & desktop</small>
                     </div>
                     <div className="card-body">
                       <div className="row g-3">
@@ -309,29 +344,49 @@ const HomePageDesigner = () => {
                     </div>
                   </div>
 
-                  {/* Sale Banner */}
-                  <div className="card">
+                  {/* Offer Banner 2 */}
+                  <div className="card mb-4">
                     <div className="card-header bg-light">
                       <div className="form-check form-switch">
                         <input
                           className="form-check-input"
                           type="checkbox"
-                          checked={config.saleBanner?.enabled || false}
-                          onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, enabled: e.target.checked } })}
+                          checked={config.offerBanner2?.enabled || false}
+                          onChange={(e) => setConfig({ ...config, offerBanner2: { ...config.offerBanner2, enabled: e.target.checked } })}
                         />
-                        <label className="form-check-label fw-bold">Sale Banner (Between Categories & Products)</label>
+                        <label className="form-check-label fw-bold">Offer Banner 2 (Additional Offer Section)</label>
                       </div>
                     </div>
                     <div className="card-body">
                       <div className="row g-3">
                         <div className="col-md-6">
+                          <label className="form-label">Title</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.offerBanner2?.title || ''}
+                            onChange={(e) => setConfig({ ...config, offerBanner2: { ...config.offerBanner2, title: e.target.value } })}
+                            placeholder="Special Offer"
+                          />
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label">Description</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.offerBanner2?.description || ''}
+                            onChange={(e) => setConfig({ ...config, offerBanner2: { ...config.offerBanner2, description: e.target.value } })}
+                            placeholder="Limited time deal"
+                          />
+                        </div>
+                        <div className="col-md-6">
                           <label className="form-label">Image URL</label>
                           <input
                             type="text"
                             className="form-control"
-                            value={config.saleBanner?.image || ''}
-                            onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, image: e.target.value } })}
-                            placeholder="https://example.com/sale-banner.jpg"
+                            value={config.offerBanner2?.image || ''}
+                            onChange={(e) => setConfig({ ...config, offerBanner2: { ...config.offerBanner2, image: e.target.value } })}
+                            placeholder="https://example.com/offer.jpg"
                           />
                         </div>
                         <div className="col-md-6">
@@ -339,14 +394,181 @@ const HomePageDesigner = () => {
                           <input
                             type="text"
                             className="form-control"
-                            value={config.saleBanner?.link || ''}
-                            onChange={(e) => setConfig({ ...config, saleBanner: { ...config.saleBanner, link: e.target.value } })}
+                            value={config.offerBanner2?.link || ''}
+                            onChange={(e) => setConfig({ ...config, offerBanner2: { ...config.offerBanner2, link: e.target.value } })}
                             placeholder="/products"
                           />
                         </div>
                       </div>
                     </div>
                   </div>
+
+                  {/* Mid Section Banner */}
+                  <div className="card">
+                    <div className="card-header bg-light">
+                      <div className="form-check form-switch">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          checked={config.midSectionBanner?.enabled || false}
+                          onChange={(e) => setConfig({ ...config, midSectionBanner: { ...config.midSectionBanner, enabled: e.target.checked } })}
+                        />
+                        <label className="form-check-label fw-bold">Mid Section Banner (Between Product Sections)</label>
+                      </div>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-4">
+                          <label className="form-label">Position</label>
+                          <select
+                            className="form-select"
+                            value={config.midSectionBanner?.position || 'between-featured-deals'}
+                            onChange={(e) => setConfig({ ...config, midSectionBanner: { ...config.midSectionBanner, position: e.target.value } })}
+                          >
+                            <option value="between-featured-deals">Between Featured & Deals</option>
+                            <option value="between-deals-category">Between Deals & Category</option>
+                            <option value="after-all-products">After All Products</option>
+                          </select>
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Image URL</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.midSectionBanner?.image || ''}
+                            onChange={(e) => setConfig({ ...config, midSectionBanner: { ...config.midSectionBanner, image: e.target.value } })}
+                            placeholder="https://example.com/banner.jpg"
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Click Link</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={config.midSectionBanner?.link || ''}
+                            onChange={(e) => setConfig({ ...config, midSectionBanner: { ...config.midSectionBanner, link: e.target.value } })}
+                            placeholder="/products"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Offer Banners */}
+              {activeTab === 'offers' && (
+                <div>
+                  <div className="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                      <h4 className="mb-1"><i className="fas fa-tags me-2 text-warning"></i>Offer Banners</h4>
+                      <p className="text-muted mb-0">Add multiple offer banners to display anywhere on homepage</p>
+                    </div>
+                    <button className="btn btn-warning" onClick={addOfferBanner}>
+                      <i className="fas fa-plus me-2"></i>Add Offer Banner
+                    </button>
+                  </div>
+
+                  {(!config.offerBanners || config.offerBanners.length === 0) ? (
+                    <div className="text-center py-5">
+                      <i className="fas fa-tags text-muted mb-3" style={{fontSize: '3rem'}}></i>
+                      <p className="text-muted">No offer banners yet. Click "Add Offer Banner" to create one.</p>
+                    </div>
+                  ) : (
+                    config.offerBanners.map((banner, idx) => (
+                      <div key={banner.id} className="card mb-3">
+                        <div className="card-header bg-light d-flex justify-content-between align-items-center">
+                          <div className="form-check form-switch">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={banner.enabled}
+                              onChange={(e) => updateOfferBanner(banner.id, 'enabled', e.target.checked)}
+                            />
+                            <label className="form-check-label fw-bold">Offer Banner #{idx + 1}</label>
+                          </div>
+                          <button className="btn btn-sm btn-danger" onClick={() => deleteOfferBanner(banner.id)}>
+                            <i className="fas fa-trash"></i>
+                          </button>
+                        </div>
+                        <div className="card-body">
+                          <div className="row g-3">
+                            <div className="col-md-6">
+                              <label className="form-label small fw-bold">Title</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={banner.title}
+                                onChange={(e) => updateOfferBanner(banner.id, 'title', e.target.value)}
+                                placeholder="Flash Sale"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label className="form-label small fw-bold">Description</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={banner.description}
+                                onChange={(e) => updateOfferBanner(banner.id, 'description', e.target.value)}
+                                placeholder="Up to 50% OFF"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label className="form-label small fw-bold">Image URL</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={banner.imageUrl}
+                                onChange={(e) => updateOfferBanner(banner.id, 'imageUrl', e.target.value)}
+                                placeholder="https://example.com/offer.jpg"
+                              />
+                            </div>
+                            <div className="col-md-6">
+                              <label className="form-label small fw-bold">Click Link</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={banner.link}
+                                onChange={(e) => updateOfferBanner(banner.id, 'link', e.target.value)}
+                                placeholder="/products"
+                              />
+                            </div>
+                            <div className="col-md-4">
+                              <label className="form-label small fw-bold">Position</label>
+                              <select
+                                className="form-select"
+                                value={banner.position}
+                                onChange={(e) => updateOfferBanner(banner.id, 'position', e.target.value)}
+                              >
+                                <option value="top">Top (After Hero)</option>
+                                <option value="after-categories">After Categories</option>
+                                <option value="mid">Mid (Between Products)</option>
+                                <option value="bottom">Bottom (Before Footer)</option>
+                              </select>
+                            </div>
+                            <div className="col-md-4">
+                              <label className="form-label small fw-bold">Background Color</label>
+                              <input
+                                type="color"
+                                className="form-control form-control-color w-100"
+                                value={banner.bgColor}
+                                onChange={(e) => updateOfferBanner(banner.id, 'bgColor', e.target.value)}
+                              />
+                            </div>
+                            <div className="col-md-4">
+                              <label className="form-label small fw-bold">Text Color</label>
+                              <input
+                                type="color"
+                                className="form-control form-control-color w-100"
+                                value={banner.textColor}
+                                onChange={(e) => updateOfferBanner(banner.id, 'textColor', e.target.value)}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
 

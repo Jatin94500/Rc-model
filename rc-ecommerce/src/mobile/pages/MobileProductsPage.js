@@ -6,7 +6,7 @@ import MobileHeader from '../components/MobileHeader';
 import MobileProductCard from '../components/MobileProductCard';
 import { ProductListSkeleton } from '../../components/ProductSkeleton';
 import { searchProducts } from '../../utils/search';
-import toast from '../../utils/toast';
+import toast from 'react-hot-toast';
 
 const MobileProductsPage = () => {
   const { addToCart } = useCart();
@@ -57,7 +57,18 @@ const MobileProductsPage = () => {
   useEffect(() => {
     let filtered = [...allProducts];
     
-    if (selectedCategory !== 'all') {
+    const searchQuery = searchParams.get('search');
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(p => 
+        p.name?.toLowerCase().includes(query) ||
+        p.category?.toLowerCase().includes(query) ||
+        p.description?.toLowerCase().includes(query) ||
+        p.brand?.toLowerCase().includes(query) ||
+        p.tags?.some(tag => tag.toLowerCase().includes(query))
+      );
+      setSelectedCategory('all');
+    } else if (selectedCategory !== 'all') {
       filtered = filtered.filter(p => p.category === selectedCategory);
     }
     
@@ -89,7 +100,7 @@ const MobileProductsPage = () => {
     }
     
     setProducts(filtered);
-  }, [allProducts, selectedCategory, sortBy]);
+  }, [allProducts, selectedCategory, sortBy, searchParams, priceRange, showDiscountOnly, showInStockOnly]);
 
   const handleAddToCart = async (product) => {
     if (!user) {
@@ -97,7 +108,11 @@ const MobileProductsPage = () => {
       return;
     }
     await addToCart({ ...product, quantity: 1 });
-    toast.success('Added to cart!');
+    toast.success('🛒 Added to cart!', {
+      duration: 2000,
+      position: 'bottom-center',
+      style: { background: '#28a745', color: '#fff', fontWeight: 'bold', borderRadius: '10px' }
+    });
   };
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -11,6 +12,10 @@ import ProductReviews from '../components/ProductReviews';
 import ProductQnA from '../components/ProductQnA';
 import ShareButtons from '../components/ShareButtons';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ImageLightbox from '../components/ImageLightbox';
+import ImageZoom from '../components/ImageZoom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FiHeart, FiShoppingCart, FiZap, FiMapPin, FiShare2, FiStar } from 'react-icons/fi';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -29,6 +34,7 @@ const ProductDetail = () => {
   const [deliveryInfo, setDeliveryInfo] = useState(null);
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [inWishlist, setInWishlist] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(-1);
 
   useEffect(() => {
     fetchProduct();
@@ -130,6 +136,14 @@ const ProductDetail = () => {
   const discountPercentage = calculateDiscount(product.originalPrice, product.price);
 
   return (
+    <>
+      <Helmet>
+        <title>{product.name} - Wing Hobbies</title>
+        <meta name="description" content={product.description?.substring(0, 160)} />
+        <meta property="og:title" content={product.name} />
+        <meta property="og:description" content={product.description} />
+        <meta property="og:image" content={images[0]} />
+      </Helmet>
     <div className="container py-4">
       {/* Breadcrumb */}
       <nav aria-label="breadcrumb">
@@ -143,37 +157,57 @@ const ProductDetail = () => {
 
       <div className="row g-4">
         {/* Left: Images */}
-        <div className="col-lg-5">
-          <div className="position-relative mb-3">
-            <div className="card border-0 shadow-sm overflow-hidden">
-              <img 
-                src={images[selectedImage]} 
-                alt={product.name} 
-                className="card-img-top" 
-                style={{ height: '450px', objectFit: 'cover' }} 
-              />
-              {discountPercentage > 0 && (
-                <span className="position-absolute top-0 end-0 m-3 badge bg-danger fs-6">{discountPercentage}% OFF</span>
-              )}
-            </div>
+        <motion.div 
+          className="col-lg-5"
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <div className="position-relative mb-3" onClick={() => setLightboxIndex(selectedImage)}>
+            <ImageZoom src={images[selectedImage]} alt={product.name} />
+            {discountPercentage > 0 && (
+              <motion.span 
+                className="position-absolute top-0 end-0 m-3 badge bg-danger fs-6"
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
+              >
+                {discountPercentage}% OFF
+              </motion.span>
+            )}
           </div>
           <div className="row g-2">
-            {images.map((img, idx) => (
-              <div key={idx} className="col-3">
-                <img 
-                  src={img} 
-                  alt={`${product.name} ${idx + 1}`}
-                  className={`img-fluid rounded cursor-pointer border ${selectedImage === idx ? 'border-warning border-3' : 'border-light'}`}
-                  onClick={() => setSelectedImage(idx)}
-                  style={{ cursor: 'pointer', height: '80px', objectFit: 'cover' }}
-                />
-              </div>
-            ))}
+            <AnimatePresence>
+              {images.map((img, idx) => (
+                <motion.div 
+                  key={idx} 
+                  className="col-3"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: idx * 0.1 }}
+                  whileHover={{ scale: 1.1, y: -5 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <img 
+                    src={img} 
+                    alt={`${product.name} ${idx + 1}`}
+                    className={`img-fluid rounded cursor-pointer border ${selectedImage === idx ? 'border-warning border-3' : 'border-light'}`}
+                    onClick={() => setSelectedImage(idx)}
+                    style={{ cursor: 'pointer', height: '80px', objectFit: 'cover', transition: 'all 0.3s' }}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
 
         {/* Right: Details */}
-        <div className="col-lg-7">
+        <motion.div 
+          className="col-lg-7"
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+        >
           <div className="mb-2">
             <span className="badge bg-light text-dark border me-2">{product.category}</span>
             {product.stock > 0 ? (
@@ -190,7 +224,7 @@ const ProductDetail = () => {
           {/* Real Rating from Database */}
           <div className="d-flex align-items-center mb-3 pb-3 border-bottom">
             <div className="bg-success text-white px-2 py-1 rounded me-2">
-              <span className="fw-bold">{product.averageRating || product.rating || 0}</span> <i className="fas fa-star"></i>
+              <span className="fw-bold">{product.averageRating || product.rating || 0}</span> <FiStar style={{fill: 'currentColor'}} />
             </div>
             <span className="text-muted">{product.totalReviews || product.reviews || 0} Reviews</span>
             {product.brand && (
@@ -201,7 +235,7 @@ const ProductDetail = () => {
           {/* Pricing */}
           <div className="mb-4">
             <div className="d-flex align-items-baseline gap-3 mb-2">
-              <h2 className="text-dark fw-bold mb-0">₹{product.price?.toLocaleString()}</h2>
+              <h2 className="text-dark fw-bold mb-0">₹{product.price.toLocaleString()}</h2>
               {product.originalPrice && discountPercentage > 0 && (
                 <>
                   <h5 className="text-muted text-decoration-line-through mb-0">₹{product.originalPrice.toLocaleString()}</h5>
@@ -214,7 +248,7 @@ const ProductDetail = () => {
           {/* Delivery Check */}
           <div className="card mb-4">
             <div className="card-body">
-              <h6 className="fw-bold mb-3"><i className="fas fa-map-marker-alt text-danger me-2"></i>Delivery</h6>
+              <h6 className="fw-bold mb-3"><FiMapPin className="text-danger me-2" />Delivery</h6>
               <div className="input-group mb-3">
                 <input 
                   type="text" 
@@ -250,19 +284,23 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          <div className="d-flex gap-2 mb-4">
-            <button 
-              className="btn btn-warning btn-lg flex-grow-1" 
+          <div className="d-flex gap-3 mb-4">
+            <motion.button 
+              className="btn btn-lg flex-grow-1" 
+              style={{backgroundColor: '#ffc107', color: '#000', border: 'none', fontWeight: 'bold'}}
               onClick={() => {
                 addToCart({ ...product, quantity });
               }}
               disabled={product.stock === 0}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
             >
-              <i className="fas fa-shopping-cart me-2"></i>
+              <FiShoppingCart className="me-2" />
               ADD TO CART
-            </button>
-            <button 
-              className="btn btn-danger btn-lg flex-grow-1" 
+            </motion.button>
+            <motion.button 
+              className="btn btn-lg flex-grow-1" 
+              style={{backgroundColor: '#ff6b6b', color: '#fff', border: 'none', fontWeight: 'bold'}}
               onClick={async () => {
                 await addToCart({ ...product, quantity });
                 if (!user) {
@@ -272,33 +310,41 @@ const ProductDetail = () => {
                 }
               }}
               disabled={product.stock === 0}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
             >
-              <i className="fas fa-bolt me-2"></i>
+              <FiZap className="me-2" />
               BUY NOW
-            </button>
-            <button 
-              className={`btn ${inWishlist ? 'btn-danger' : 'btn-outline-danger'} btn-lg`}
+            </motion.button>
+            <motion.button 
+              className={`btn btn-lg`}
+              style={{backgroundColor: inWishlist ? '#dc3545' : '#fff', color: inWishlist ? '#fff' : '#dc3545', border: '2px solid #dc3545'}}
               onClick={handleWishlistToggle}
               disabled={wishlistLoading}
               title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
             >
               {wishlistLoading ? (
                 <span className="spinner-border spinner-border-sm" role="status"></span>
               ) : (
-                <i className={`fas fa-heart${inWishlist ? '' : '-o'}`}></i>
+                <FiHeart fill={inWishlist ? 'currentColor' : 'none'} />
               )}
-            </button>
+            </motion.button>
           </div>
           
           {/* Share Buttons */}
-          <div className="mb-4">
-            <ShareButtons 
-              url={window.location.href}
-              title={product.name}
-              description={product.description}
-            />
+          <div className="card mb-4">
+            <div className="card-body">
+              <h6 className="fw-bold mb-3"><FiShare2 className="text-primary me-2" />Share this product</h6>
+              <ShareButtons 
+                url={window.location.href}
+                title={product.name}
+                description={product.description}
+              />
+            </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Tabs Section */}
@@ -366,7 +412,7 @@ const ProductDetail = () => {
         <div className="mt-5">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4 className="fw-bold mb-0">
-              <i className="fas fa-star text-warning me-2"></i>
+              <FiStar className="text-warning me-2" />
               You May Also Like
             </h4>
             <Link to={`/products?category=${product.category}`} className="btn btn-outline-warning btn-sm">
@@ -374,12 +420,22 @@ const ProductDetail = () => {
             </Link>
           </div>
           <div className="row g-3">
-            {similarProducts.map((item) => {
+            {similarProducts.map((item, index) => {
               const itemId = getProductId(item);
               const discount = item.originalPrice ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100) : 0;
               return (
-              <div key={itemId} className="col-6 col-md-3">
-                <div className="card h-100 border-0 shadow-sm hover-lift" style={{transition: 'transform 0.2s'}}>
+                <motion.div 
+                  key={itemId} 
+                  className="col-6 col-md-3"
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1, duration: 0.5 }}
+                >
+                <motion.div 
+                  className="card h-100 border-0 shadow-sm" 
+                  style={{transition: 'transform 0.2s'}}
+                  whileHover={{ y: -10, boxShadow: '0 10px 30px rgba(0,0,0,0.15)' }}
+                >
                   <Link to={`/product/${itemId}`} className="text-decoration-none position-relative">
                     <img 
                       src={item.images?.[0] || item.image} 
@@ -388,7 +444,14 @@ const ProductDetail = () => {
                       style={{height: '200px', objectFit: 'cover'}} 
                     />
                     {discount > 0 && (
-                      <span className="position-absolute top-0 end-0 m-2 badge bg-danger">{discount}% OFF</span>
+                      <motion.span 
+                        className="position-absolute top-0 end-0 m-2 badge bg-danger"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: index * 0.1 + 0.3 }}
+                      >
+                        {discount}% OFF
+                      </motion.span>
                     )}
                   </Link>
                   <div className="card-body p-2">
@@ -408,7 +471,7 @@ const ProductDetail = () => {
                     )}
                   </div>
                   <div className="card-footer bg-transparent border-0 p-2">
-                    <button 
+                    <motion.button 
                       className="btn btn-sm w-100"
                       style={{backgroundColor: '#ffc107', color: '#000', border: 'none', fontSize: '0.75rem', padding: '0.4rem'}}
                       onClick={(e) => {
@@ -417,18 +480,26 @@ const ProductDetail = () => {
                         toast.success('Added to cart!');
                       }}
                       disabled={item.stock === 0}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
                     >
                       <i className="fas fa-shopping-cart me-1"></i>
                       {item.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
-                    </button>
+                    </motion.button>
                   </div>
-                </div>
-              </div>
-            );})}
+                  </motion.div>
+                </motion.div>
+              );})}
           </div>
         </div>
       )}
+      <ImageLightbox 
+        images={images}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(-1)}
+      />
     </div>
+    </>
   );
 };
 

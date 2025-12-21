@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { wishlistAPI } from '../../utils/api';
 import { toast } from '../../utils/toast';
+import { Tooltip } from 'react-tooltip';
+import OptimizedImage from './OptimizedImage';
+import { FiShoppingCart, FiHeart, FiEye } from 'react-icons/fi';
 
 const ProductCard = ({ product, onQuickView }) => {
   const [error, setError] = useState('');
@@ -121,15 +124,11 @@ const ProductCard = ({ product, onQuickView }) => {
         </span>
       )}
       <Link to={`/product/${product._id}`} className="text-decoration-none">
-        <img 
-          src={product.image || product.images?.[0] || '/assets/no-image.svg'} 
-          className="card-img-top" 
-          alt={product.name || 'Product'} 
-          width="200"
-          height="200"
-          loading="lazy"
-          style={{height: '200px', objectFit: 'cover'}} 
-          onError={(e) => { e.target.src = '/assets/no-image.svg'; }}
+        <OptimizedImage
+          src={product.image || product.images?.[0] || '/assets/no-image.svg'}
+          alt={product.name || 'Product'}
+          style={{height: '200px', objectFit: 'contain', width: '100%'}}
+          className="card-img-top"
         />
       </Link>
       <div className="card-body p-2 p-md-3">
@@ -167,13 +166,15 @@ const ProductCard = ({ product, onQuickView }) => {
             style={{backgroundColor: '#ffc107', color: '#000', border: 'none', fontSize: '0.75rem', padding: '0.4rem 0.5rem'}}
             onClick={handleAddToCart}
             disabled={addingToCart || product.stock === 0}
+            data-tooltip-id="add-cart"
+            data-tooltip-content="Add to cart"
           >
             {addingToCart ? (
               <><span className="spinner-border spinner-border-sm" role="status"></span><span className="d-none d-md-inline ms-1">Adding...</span></>
             ) : product.stock === 0 ? (
               <span style={{fontSize: '0.7rem'}}>Out of Stock</span>
             ) : (
-              <><i className="fas fa-shopping-cart"></i><span className="d-none d-md-inline ms-1">Add to Cart</span></>
+              <><FiShoppingCart /><span className="d-none d-md-inline ms-1">Add to Cart</span></>
             )}
           </button>
           {user && (
@@ -182,12 +183,13 @@ const ProductCard = ({ product, onQuickView }) => {
               style={{padding: '0.4rem 0.6rem'}}
               onClick={handleWishlistToggle}
               disabled={wishlistLoading}
-              title={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+              data-tooltip-id="wishlist"
+              data-tooltip-content={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
             >
               {wishlistLoading ? (
                 <span className="spinner-border spinner-border-sm" role="status"></span>
               ) : (
-                <i className={`${isInWishlist ? 'fas' : 'far'} fa-heart`}></i>
+                <FiHeart fill={isInWishlist ? 'currentColor' : 'none'} />
               )}
             </button>
           )}
@@ -197,10 +199,15 @@ const ProductCard = ({ product, onQuickView }) => {
             className="btn btn-outline-secondary btn-sm w-100 mt-1 d-none d-md-block"
             style={{fontSize: '0.75rem', padding: '0.3rem'}}
             onClick={handleQuickView}
+            data-tooltip-id="quick-view"
+            data-tooltip-content="Quick preview"
           >
-            <i className="fas fa-eye me-1"></i> Quick View
+            <FiEye className="me-1" /> Quick View
           </button>
         )}
+        <Tooltip id="add-cart" />
+        <Tooltip id="wishlist" />
+        <Tooltip id="quick-view" />
         {error && (
           <div className="alert alert-danger alert-sm mt-2 mb-0" role="alert">
             {error}

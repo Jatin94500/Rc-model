@@ -97,8 +97,8 @@ const MobileHomeDesignerV2 = () => {
 
       {/* Announcement Bar */}
       <div className="card mb-3">
-        <div className="card-header bg-dark text-white">
-          <div className="form-check form-switch">
+        <div className="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <div className="form-check form-switch mb-0">
             <input 
               className="form-check-input" 
               type="checkbox" 
@@ -107,6 +107,7 @@ const MobileHomeDesignerV2 = () => {
             />
             <label className="form-check-label fw-bold">Announcement Bar</label>
           </div>
+          <small className="text-muted">Shows on both mobile & desktop</small>
         </div>
         {config.announcement?.enabled && (
           <div className="card-body">
