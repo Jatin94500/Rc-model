@@ -13,6 +13,20 @@ api.interceptors.request.use(async (config) => {
   if (!(config.data instanceof FormData)) {
     config.headers['Content-Type'] = 'application/json';
   }
+  // Automatically attach auth token (adminToken or user token) if available
+  try {
+    const storedAdminToken = localStorage.getItem('adminToken');
+    const storedUserToken = localStorage.getItem('token');
+    const authToken = storedAdminToken || storedUserToken;
+    if (authToken && !config.headers?.Authorization) {
+      config.headers = {
+        ...config.headers,
+        Authorization: `Bearer ${authToken}`
+      };
+    }
+  } catch (e) {
+    // localStorage may not be available in some contexts; ignore silently
+  }
   return config;
 });
 

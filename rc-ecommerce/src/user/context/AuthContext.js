@@ -8,13 +8,38 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [adminRole, setAdminRole] = useState(null);
+  const [token, setToken] = useState(null);
 
   useEffect(() => {
+    // Check for admin session first
+    const storedAdminUser = localStorage.getItem('adminUser');
+    const storedAdminRole = localStorage.getItem('adminRole');
+    const storedAdminToken = localStorage.getItem('adminToken');
+    
+    if (storedAdminUser && storedAdminRole && storedAdminToken) {
+      try {
+        const adminData = JSON.parse(storedAdminUser);
+        setAdminRole(storedAdminRole);
+        setToken(storedAdminToken);
+        setUser({ 
+          ...adminData,
+          role: storedAdminRole,
+          isAdmin: true
+        });
+        setLoading(false);
+        return;
+      } catch (error) {
+        console.error('Error parsing admin data:', error);
+      }
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         try {
-          const token = await firebaseUser.getIdToken(true);
-          localStorage.setItem('token', token);
+          const userToken = await firebaseUser.getIdToken(true);
+          localStorage.setItem('token', userToken);
+          setToken(userToken);
           setUser({ 
             uid: firebaseUser.uid, 
             email: firebaseUser.email, 
@@ -25,15 +50,21 @@ export const AuthProvider = ({ children }) => {
         } catch (error) {
           console.error('Auth error:', error);
           localStorage.removeItem('token');
+          setToken(null);
           setUser(null);
         }
       } else {
         localStorage.removeItem('token');
+        setToken(null);
         setUser(null);
       }
       setLoading(false);
     });
-    return unsubscribe;
+    
+    // Only set up Firebase auth listener if not admin
+    if (!storedAdminToken) {
+      return unsubscribe;
+    }
   }, []);
 
   const login = async (email, password) => {
@@ -62,8 +93,9 @@ export const AuthProvider = ({ children }) => {
         prompt: 'select_account'
       });
       const result = await signInWithPopup(auth, provider);
-      const token = await result.user.getIdToken(true);
-      localStorage.setItem('token', token);
+      const userToken = await result.user.getIdToken(true);
+      localStorage.setItem('token', userToken);
+      setToken(userToken);
       setUser({ 
         uid: result.user.uid, 
         email: result.user.email, 
@@ -81,13 +113,17 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     await signOut(auth);
     localStorage.removeItem('token');
+    localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminUser');
+    localStorage.removeItem('adminRole');
+    setToken(null);
     setUser(null);
   };
 
-  const token = localStorage.getItem('token');
+  const role = adminRole || user?.role || 'user';
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, googleLogin, logout }}>
+    <AuthContext.Provider value={{ user, token, role, loading, login, register, googleLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );

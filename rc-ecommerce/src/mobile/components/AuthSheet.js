@@ -4,14 +4,14 @@ import { useAuth } from '../../user/context/AuthContext';
 import toast from '../../utils/toast';
 
 const AuthSheet = ({ isOpen, onClose, redirectTo = '/' }) => {
-  const { loginWithGoogle } = useAuth();
+  const { googleLogin } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      await loginWithGoogle();
+      await googleLogin();
       toast.success('Welcome! Logged in successfully');
       onClose();
       navigate(redirectTo);

@@ -1,9 +1,11 @@
 const { db } = require('../config/firebase');
 const { sendOrderEmail } = require('../services/emailService');
+const { sendOrderConfirmation } = require('../services/smsService');
 const { AppError, errorTypes, validateInput, withTimeout, retryOperation } = require('../middleware/errorHandler');
 
 const orderLocks = new Map();
 const processedPayments = new Map();
+const stockReservations = new Map(); // Track reserved stock: productId -> [{userId, quantity, timestamp}]
 
 const getAllOrders = async (req, res, next) => {
   try {
@@ -196,31 +198,51 @@ const createOrder = async (req, res, next) => {
       throw new AppError(`Maximum order amount is ₹${settings.maxOrderAmount}`, 400, errorTypes.VALIDATION);
     }
     
-    // Deduct inventory with atomic transactions
+    // Deduct inventory with atomic transactions and better error handling
     const inventoryUpdates = [];
     for (const item of validatedItems) {
-      try {
-        await retryOperation(async () => {
-          const result = await db.ref(`products/${item.product}/stock`).transaction(stock => {
+      let retries = 3;
+      let success = false;
+      
+      while (retries > 0 && !success) {
+        try {
+          const result = await db.ref(`products/${item.product}/stock`).transaction((stock) => {
             const current = stock || 0;
             if (current < item.quantity) {
-              return; // Abort transaction
+              return; // Abort - insufficient stock
             }
             return current - item.quantity;
-          });
+          }, (error, committed, snapshot) => {
+            if (error) {
+              console.error(`Transaction error for ${item.product}:`, error);
+            }
+          }, false); // applyLocally = false for server-side accuracy
           
           if (!result.committed) {
-            throw new AppError(`Race condition: insufficient stock for ${item.name}`, 409, errorTypes.INVENTORY);
+            // Stock insufficient - check current stock
+            const currentStockSnap = await db.ref(`products/${item.product}/stock`).once('value');
+            const currentStock = currentStockSnap.val() || 0;
+            throw new AppError(
+              `Sorry, only ${currentStock} unit(s) of ${item.name} available. Please update your cart.`,
+              400,
+              errorTypes.INVENTORY
+            );
           }
           
           inventoryUpdates.push({ product: item.product, quantity: item.quantity });
-        });
-      } catch (err) {
-        // Rollback inventory
-        for (const update of inventoryUpdates) {
-          await db.ref(`products/${update.product}/stock`).transaction(stock => (stock || 0) + update.quantity);
+          success = true;
+        } catch (err) {
+          retries--;
+          if (retries === 0 || err.statusCode === 400) {
+            // Rollback all successful inventory updates
+            for (const update of inventoryUpdates) {
+              await db.ref(`products/${update.product}/stock`).transaction(stock => (stock || 0) + update.quantity);
+            }
+            throw err;
+          }
+          // Wait before retry
+          await new Promise(resolve => setTimeout(resolve, 100));
         }
-        throw err;
       }
     }
     
@@ -273,8 +295,9 @@ const createOrder = async (req, res, next) => {
       await withTimeout(db.ref(`orders/${orderId}`).set(orderData));
     });
     
-    // Send email (non-blocking)
+    // Send email and SMS (non-blocking)
     sendOrderEmail(orderData).catch(err => console.error('Email error:', err));
+    sendOrderConfirmation(shipping.phone, orderId, calculatedTotal).catch(err => console.error('SMS error:', err));
     
     res.json({ success: true, data: { id: orderId, ...orderData } });
   } catch (err) {
@@ -337,12 +360,33 @@ const cancelOrder = async (req, res, next) => {
   }
 };
 
-// Cleanup old locks and payments
+// Cleanup old locks, payments, and reservations
 setInterval(() => {
   const now = Date.now();
+  
+  // Clean old order locks (5 minutes)
   for (const [key, timestamp] of orderLocks.entries()) {
-    if (now - timestamp > 300000) orderLocks.delete(key);
+    if (typeof timestamp === 'number' && now - timestamp > 300000) {
+      orderLocks.delete(key);
+    }
   }
-}, 60000);
+  
+  // Clean old payment records (10 minutes)
+  for (const [paymentId, timestamp] of processedPayments.entries()) {
+    if (typeof timestamp === 'number' && now - timestamp > 600000) {
+      processedPayments.delete(paymentId);
+    }
+  }
+  
+  // Clean old stock reservations (15 minutes)
+  for (const [productId, reservations] of stockReservations.entries()) {
+    const validReservations = reservations.filter(r => now - r.timestamp < 900000);
+    if (validReservations.length === 0) {
+      stockReservations.delete(productId);
+    } else {
+      stockReservations.set(productId, validReservations);
+    }
+  }
+}, 60000); // Run every minute
 
 module.exports = { getAllOrders, getUserOrders, getOrder, createOrder, updateOrderStatus, cancelOrder };

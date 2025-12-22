@@ -55,6 +55,7 @@ import AuthCallback from './user/pages/AuthCallback';
 import NotificationPrompt from './user/components/NotificationPrompt';
 import ForgotPassword from './user/pages/ForgotPassword';
 import ResetPassword from './user/pages/ResetPassword';
+import OTPLogin from './user/pages/OTPLogin';
 import OrderTracking from './user/pages/OrderTracking';
 import NotificationsPage from './user/pages/NotificationsPage';
 import ReviewsPage from './user/pages/ReviewsPage';
@@ -150,6 +151,7 @@ function App() {
                                       <Route path="/cart" element={<CartPage />} />
                                       <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
                                       <Route path="/login" element={<Auth />} />
+                                      <Route path="/otp-login" element={<OTPLogin />} />
                                       <Route path="/auth/success" element={<AuthSuccess />} />
                                       <Route path="/auth/callback" element={<AuthCallback />} />
                                       <Route path="/forgot-password" element={<ForgotPassword />} />

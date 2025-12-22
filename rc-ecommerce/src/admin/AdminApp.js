@@ -1,20 +1,23 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { auth } from '../utils/firebase';
-import { getDatabase, ref, get } from 'firebase/database';
-import AdminLogin from './components/AdminLogin';
+import AdminLoginPage from './pages/AdminLoginPage';
+import SetupAdminPage from './pages/SetupAdminPage';
 import Dashboard from './components/Dashboard';
+import SupportDashboard from './components/SupportDashboard';
+import OperationsDashboard from './components/OperationsDashboard';
+import FinanceDashboard from './components/FinanceDashboard';
+import RiskDashboard from './components/RiskDashboard';
 import ProductManagement from './components/ProductManagement';
 import OrderManagement from './components/OrderManagement';
 import Analytics from './components/Analytics';
 import CategoryManagement from './components/CategoryManagement';
 import BannerManagement from './components/BannerManagement';
 import UserManagement from './components/UserManagement';
+import AdminManagement from './components/AdminManagement';
 import CouponManagement from './components/CouponManagement';
 import ReviewManagement from './components/ReviewManagement';
 import Settings from './components/Settings';
 import HomePageDesigner from './components/HomePageDesigner';
-import MobileHomeDesigner from './components/MobileHomeDesigner';
 import MobileHomeDesignerV2 from './components/MobileHomeDesignerV2';
 import PaymentMethodManagement from './components/PaymentMethodManagement';
 import NotificationManager from './components/NotificationManager';
@@ -41,55 +44,32 @@ const AdminAuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('adminToken'));
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(async (user) => {
-      if (!user) {
-        setAdmin(null);
-        localStorage.removeItem('adminToken');
-        setToken(null);
-        setLoading(false);
-        return;
-      }
-
+    const storedAdmin = localStorage.getItem('adminUser');
+    const storedToken = localStorage.getItem('adminToken');
+    
+    if (storedAdmin && storedToken) {
       try {
-        const idToken = await user.getIdToken();
-        localStorage.setItem('adminToken', idToken);
-        setToken(idToken);
-        
-        const db = getDatabase();
-        const userRef = ref(db, `users/${user.uid}`);
-        const snapshot = await get(userRef);
-        
-        if (snapshot.exists() && snapshot.val().role === 'admin') {
-          setAdmin({ ...snapshot.val(), uid: user.uid });
-        } else {
-          setAdmin(null);
-          localStorage.removeItem('adminToken');
-          await auth.signOut();
-        }
-      } catch (err) {
-        console.error('Admin auth error:', err);
-        setAdmin(null);
+        setAdmin(JSON.parse(storedAdmin));
+        setToken(storedToken);
+      } catch (error) {
+        console.error('Error parsing admin data:', error);
+        localStorage.removeItem('adminUser');
         localStorage.removeItem('adminToken');
-        setToken(null);
       }
-      setLoading(false);
-    });
-    return () => unsubscribe();
+    }
+    setLoading(false);
   }, []);
 
-  const logout = async () => {
-    try {
-      localStorage.removeItem('adminToken');
-      setToken(null);
-      setAdmin(null);
-      await auth.signOut();
-    } catch (err) {
-      console.error('Logout error:', err);
-    }
+  const logout = () => {
+    localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminUser');
+    setToken(null);
+    setAdmin(null);
+    window.location.href = '/admin/login';
   };
 
   return (
-    <AdminAuthContext.Provider value={{ admin, loading, token, logout }}>
+    <AdminAuthContext.Provider value={{ admin, loading, token, logout, setAdmin, setToken }}>
       {children}
     </AdminAuthContext.Provider>
   );
@@ -105,6 +85,16 @@ const AdminProtectedRoute = ({ children }) => {
 
 const AdminLayout = () => {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const { admin } = useAdminAuth();
+
+  const getDashboard = () => {
+    const role = admin?.role;
+    if (role === 'support') return <SupportDashboard />;
+    if (role === 'ops_admin') return <OperationsDashboard />;
+    if (role === 'finance') return <FinanceDashboard />;
+    if (role === 'risk_analyst') return <RiskDashboard />;
+    return <Dashboard />;
+  };
   
   return (
     <div className="d-flex">
@@ -119,7 +109,7 @@ const AdminLayout = () => {
         <div className="admin-content p-3 p-md-4" style={{ minHeight: 'calc(100vh - 60px)', background: '#f8f9fa' }}>
           <Routes>
             <Route path="/" element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="dashboard" element={getDashboard()} />
             <Route path="homepage" element={<HomePageDesigner />} />
             <Route path="mobile-homepage" element={<MobileHomeDesignerV2 />} />
             <Route path="products" element={<ProductManagement />} />
@@ -130,6 +120,7 @@ const AdminLayout = () => {
             <Route path="coupons" element={<CouponManagement />} />
             <Route path="reviews" element={<ReviewManagement />} />
             <Route path="users" element={<UserManagement />} />
+            <Route path="admins" element={<AdminManagement />} />
             <Route path="analytics" element={<Analytics />} />
             <Route path="settings" element={<Settings />} />
           </Routes>
@@ -143,7 +134,8 @@ const AdminApp = () => {
   return (
     <AdminAuthProvider>
       <Routes>
-        <Route path="login" element={<AdminLogin />} />
+        <Route path="setup" element={<SetupAdminPage />} />
+        <Route path="login" element={<AdminLoginPage />} />
         <Route path="*" element={
           <AdminProtectedRoute>
             <AdminLayout />

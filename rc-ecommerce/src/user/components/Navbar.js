@@ -36,6 +36,20 @@ const Navbar = () => {
             <li className="nav-item">
               <Link className="nav-link fw-semibold" to="/products">Products</Link>
             </li>
+            <li className="nav-item">
+              <Link className="nav-link fw-semibold" to="/contact-us">Contact Us</Link>
+            </li>
+            <li className="nav-item dropdown">
+              <a className="nav-link dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
+                Policies
+              </a>
+              <ul className="dropdown-menu">
+                <li><Link className="dropdown-item" to="/privacy-policy"><i className="fas fa-shield-alt me-2"></i>Privacy Policy</Link></li>
+                <li><Link className="dropdown-item" to="/terms-conditions"><i className="fas fa-file-contract me-2"></i>Terms & Conditions</Link></li>
+                <li><Link className="dropdown-item" to="/refund-policy"><i className="fas fa-undo me-2"></i>Refund Policy</Link></li>
+                <li><Link className="dropdown-item" to="/shipping-policy"><i className="fas fa-shipping-fast me-2"></i>Shipping Policy</Link></li>
+              </ul>
+            </li>
           </ul>
           
           <ul className="navbar-nav ms-auto">

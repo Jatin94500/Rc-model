@@ -36,6 +36,9 @@ const deliveryRoutes = require('./src/routes/delivery');
 const salesFeaturesRoutes = require('./src/routes/salesFeatures');
 const contactRoutes = require('./src/routes/contact');
 const packingSlipRoutes = require('./src/routes/packingSlip');
+const adminRoutes = require('./src/routes/admins');
+const adminAuthRoutes = require('./src/routes/adminAuth');
+const initRoutes = require('./src/routes/init');
 
 const app = express();
 
@@ -70,6 +73,9 @@ app.get('/test-auth', (req, res) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/admin-auth', adminAuthRoutes);
+app.use('/admins', adminRoutes);
+app.use('/init', initRoutes);
 app.use('/products', productRoutes);
 app.use('/categories', categoryRoutes);
 app.use('/banners', bannerRoutes);

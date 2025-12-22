@@ -37,6 +37,7 @@ const CheckoutPage = () => {
   const [pincodeValidating, setPincodeValidating] = useState(false);
   const [pincodeValid, setPincodeValid] = useState(null);
   const [serviceability, setServiceability] = useState(null);
+  const [orderSubmitted, setOrderSubmitted] = useState(false);
 
   const subtotal = getCartTotal();
   const shipping = subtotal >= shippingConfig.threshold ? 0 : shippingConfig.cost;
@@ -362,7 +363,13 @@ const CheckoutPage = () => {
       return;
     }
     
+    if (orderSubmitted) {
+      toast.error('Order already submitted');
+      return;
+    }
+    
     setLoading(true);
+    setOrderSubmitted(true);
     try {
       const orderData = {
         items: cartItems.map(item => ({
@@ -436,6 +443,9 @@ const CheckoutPage = () => {
         body: JSON.stringify(orderData)
       });
       const data = await res.json();
+      
+      console.log('Order response:', data);
+      
       if (data.success) {
         logPurchase(
           data.data.id,
@@ -449,9 +459,11 @@ const CheckoutPage = () => {
         toast.success('Order placed successfully!');
         navigate(`/order-success/${data.data.id}`);
       } else {
+        setOrderSubmitted(false);
         toast.error(data.message || 'Failed to place order');
       }
     } catch (err) {
+      setOrderSubmitted(false);
       toast.error(err.response?.data?.message || 'Failed to place order');
     } finally {
       setLoading(false);

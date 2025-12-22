@@ -3,8 +3,6 @@ import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, Cartesia
 import { format, subDays } from 'date-fns';
 import { analyticsAPI, realtimeAPI, usersAPI } from '../../utils/api';
 import { useAuth } from '../../user/context/AuthContext';
-import { useRealtime } from '../../user/context/RealtimeContext';
-import { useNotifications } from '../../user/context/NotificationContext';
 import toast from '../../utils/toast';
 
 const Dashboard = () => {
@@ -12,14 +10,14 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [salesData, setSalesData] = useState([]);
   const { user, token } = useAuth();
-  const { metrics, isConnected, getSystemStatus } = useRealtime();
-  const { unreadCount } = useNotifications();
+  const isConnected = false;
+  const unreadCount = 0;
 
   useEffect(() => {
-    if (user && token) {
+    if (token) {
       fetchDashboardData();
     }
-  }, [user, token]);
+  }, [token]);
 
   useEffect(() => {
     if (analytics) {
@@ -102,7 +100,7 @@ const Dashboard = () => {
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
           <h2 className="fw-bold mb-1">📊 Admin Dashboard</h2>
-          <small className="text-muted">Welcome back, {user?.name} | {format(new Date(), 'PPP')}</small>
+          <small className="text-muted">Welcome back, {user?.displayName || user?.email} | {format(new Date(), 'PPP')}</small>
         </div>
         <div className="d-flex gap-2 align-items-center">
           {isConnected && <span className="badge bg-success"><i className="fas fa-circle me-1"></i>Live</span>}

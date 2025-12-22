@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { wishlistAPI } from '../../utils/api';
-import { toast } from '../../utils/toast';
+import toast from '../../utils/toast';
 import { Tooltip } from 'react-tooltip';
 import OptimizedImage from './OptimizedImage';
 import { FiShoppingCart, FiHeart, FiEye } from 'react-icons/fi';
@@ -101,7 +101,7 @@ const ProductCard = ({ product, onQuickView }) => {
     }
   };
 
-  useEffect(() => {
+  React.useEffect(() => {
     checkWishlistStatus();
   }, [user, product?._id]);
 

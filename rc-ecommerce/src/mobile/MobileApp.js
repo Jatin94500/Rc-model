@@ -17,6 +17,7 @@ import MobileTrackOrderPage from './pages/MobileTrackOrderPage';
 import MobileSearchResultsPage from './pages/MobileSearchResultsPage';
 import MobileLoginPage from './pages/MobileLoginPage';
 import MobileRegisterPage from './pages/MobileRegisterPage';
+import MobileOTPLogin from './pages/MobileOTPLogin';
 import ProtectedRoute from '../user/components/ProtectedRoute';
 
 const MobileApp = () => {
@@ -50,6 +51,7 @@ const MobileApp = () => {
         <Route path="/faq" element={<MobileHomePageV2 />} />
         <Route path="/shipping" element={<MobileHomePageV2 />} />
         <Route path="/login" element={<MobileLoginPage />} />
+        <Route path="/otp-login" element={<MobileOTPLogin />} />
         <Route path="/register" element={<MobileRegisterPage />} />
       </Routes>
     </MobileLayout>

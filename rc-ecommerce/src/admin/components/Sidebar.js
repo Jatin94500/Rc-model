@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../../user/context/AuthContext';
 
 const Sidebar = ({ mobileOpen, setMobileOpen }) => {
   const location = useLocation();
+  const { user, role } = useAuth();
+  const adminRole = role || 'admin';
 
   const scrollbarStyle = {
     overflowY: 'auto',
@@ -11,21 +14,24 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
     scrollbarColor: '#ffc107 #343a40'
   };
 
-  const menuItems = [
-    { path: '/admin/dashboard', icon: 'fas fa-tachometer-alt', label: 'Dashboard' },
-    { path: '/admin/homepage', icon: 'fas fa-home', label: 'Homepage' },
-    { path: '/admin/mobile-homepage', icon: 'fas fa-mobile-alt', label: 'Mobile Homepage' },
-    { path: '/admin/products', icon: 'fas fa-box', label: 'Products' },
-    { path: '/admin/categories', icon: 'fas fa-tags', label: 'Categories' },
-    { path: '/admin/orders', icon: 'fas fa-shopping-cart', label: 'Orders' },
-    { path: '/admin/packing-slips', icon: 'fas fa-print', label: 'Packing Slips' },
-    { path: '/admin/offer-banners', icon: 'fas fa-ad', label: 'Offer Banners' },
-    { path: '/admin/coupons', icon: 'fas fa-ticket-alt', label: 'Coupons' },
-    { path: '/admin/reviews', icon: 'fas fa-comment', label: 'Reviews' },
-    { path: '/admin/users', icon: 'fas fa-users', label: 'Customers' },
-    { path: '/admin/analytics', icon: 'fas fa-chart-bar', label: 'Analytics' },
-    { path: '/admin/settings', icon: 'fas fa-cog', label: 'Settings' }
+  const allMenuItems = [
+    { path: '/admin/dashboard', icon: 'fas fa-tachometer-alt', label: 'Dashboard', roles: ['super_admin', 'admin', 'support', 'ops_admin', 'finance', 'risk_analyst'] },
+    { path: '/admin/homepage', icon: 'fas fa-home', label: 'Homepage', roles: ['super_admin', 'admin'] },
+    { path: '/admin/mobile-homepage', icon: 'fas fa-mobile-alt', label: 'Mobile Homepage', roles: ['super_admin', 'admin'] },
+    { path: '/admin/products', icon: 'fas fa-box', label: 'Products', roles: ['super_admin', 'admin', 'ops_admin'] },
+    { path: '/admin/categories', icon: 'fas fa-tags', label: 'Categories', roles: ['super_admin', 'admin'] },
+    { path: '/admin/orders', icon: 'fas fa-shopping-cart', label: 'Orders', roles: ['super_admin', 'admin', 'support', 'ops_admin', 'finance'] },
+    { path: '/admin/packing-slips', icon: 'fas fa-print', label: 'Packing Slips', roles: ['super_admin', 'admin', 'ops_admin'] },
+    { path: '/admin/offer-banners', icon: 'fas fa-ad', label: 'Offer Banners', roles: ['super_admin', 'admin'] },
+    { path: '/admin/coupons', icon: 'fas fa-ticket-alt', label: 'Coupons', roles: ['super_admin', 'admin'] },
+    { path: '/admin/reviews', icon: 'fas fa-comment', label: 'Reviews', roles: ['super_admin', 'admin', 'support'] },
+    { path: '/admin/users', icon: 'fas fa-users', label: 'Customers', roles: ['super_admin', 'admin', 'support', 'risk_analyst'] },
+    { path: '/admin/admins', icon: 'fas fa-user-shield', label: 'Admin Management', roles: ['super_admin'] },
+    { path: '/admin/analytics', icon: 'fas fa-chart-bar', label: 'Analytics', roles: ['super_admin', 'admin', 'finance'] },
+    { path: '/admin/settings', icon: 'fas fa-cog', label: 'Settings', roles: ['super_admin', 'admin'] }
   ];
+
+  const menuItems = allMenuItems.filter(item => item.roles.includes(adminRole));
 
   return (
     <>

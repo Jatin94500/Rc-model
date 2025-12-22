@@ -120,6 +120,10 @@ const MobileLoginPage = () => {
               <i className="fab fa-google me-2 text-danger"></i>Google
             </button>
 
+            <button className="btn btn-outline-warning w-100 mb-3" onClick={() => navigate('/otp-login')}>
+              <i className="fas fa-mobile-alt me-2"></i>Login with OTP
+            </button>
+
             <div className="text-center">
               <span className="text-muted">{isLogin ? "Don't have an account?" : 'Already have an account?'}</span>
               <button className="btn btn-link text-warning fw-bold" onClick={() => setIsLogin(!isLogin)}>

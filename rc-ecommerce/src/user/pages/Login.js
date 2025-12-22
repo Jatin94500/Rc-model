@@ -118,6 +118,11 @@ const Login = () => {
                 <p>
                   No account? <Link to="/register" className="text-warning fw-bold">Register</Link>
                 </p>
+                <p className="mb-0">
+                  <Link to="/otp-login" className="text-warning fw-bold">
+                    <i className="fas fa-mobile-alt me-2"></i>Login with OTP
+                  </Link>
+                </p>
               </div>
             </div>
           </div>

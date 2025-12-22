@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import { cartAPI } from '../../utils/api';
-import { toast } from '../../utils/toast';
+import toast from '../../utils/toast';
 import { useAuth } from './AuthContext';
 import { logAddToCart, logRemoveFromCart } from '../../utils/analytics';
 

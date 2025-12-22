@@ -1091,18 +1091,35 @@ body {
 
 /* Button Hover Effects */
 .btn-warning {
+  background-color: #ffc107 !important;
+  border-color: #ffc107 !important;
+  color: #000 !important;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
 }
 
 .btn-warning:hover {
+  background-color: #ffb300 !important;
+  border-color: #ffb300 !important;
+  color: #000 !important;
   transform: translateY(-2px);
   box-shadow: 0 8px 16px rgba(255, 193, 7, 0.4);
 }
 
-.btn-warning:active {
+.btn-warning:active,
+.btn-warning:focus {
+  background-color: #ffa000 !important;
+  border-color: #ffa000 !important;
+  color: #000 !important;
   transform: translateY(0);
+}
+
+.btn-warning:disabled {
+  background-color: #ffc107 !important;
+  border-color: #ffc107 !important;
+  color: #000 !important;
+  opacity: 0.65;
 }
 
 .btn-dark:hover {

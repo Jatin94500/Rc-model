@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../utils/firebase';
 import { productAPI } from '../../utils/api';
-import { useAdminAuth } from '../AdminApp';
+import { useAuth } from '../../user/context/AuthContext';
 import { toast } from '../../utils/toast';
 
 const initialFormState = {
@@ -41,7 +41,7 @@ const ProductManagement = () => {
   const fileInputRef = useRef(null);
   const bulkFileInputRef = useRef(null);
   const [bulkUploading, setBulkUploading] = useState(false);
-  const { token } = useAdminAuth();
+  const { token } = useAuth();
 
   useEffect(() => {
     fetchProducts();

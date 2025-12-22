@@ -1,0 +1,9 @@
+# Ignore files for deployment
+node_modules/
+.git/
+.env
+.env.example
+*.log
+context/
+createAdmins.js
+init-categories.js
